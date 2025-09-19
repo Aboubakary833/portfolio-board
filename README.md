@@ -1,5 +1,5 @@
-<div style="padding: 1rem; background-color: rgba(255, 255, 255, .1); width: 100%; height: auto; display: flex; justify-content: center;">
-	<img src="./public/logo.svg" alt="" />
+<div style="padding: 1rem; background-color: rgba(255, 255, 255, .1); height: auto; text-align: center;" align="center">
+	<img src="./public/logo.svg" alt="Portboard" style="margin: auto" />
 </div>
 
 <h3 align="center">PortBoard</h3>
