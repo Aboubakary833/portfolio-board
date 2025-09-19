@@ -1,29 +1,51 @@
-# Create T3 App
+<div style="padding: 1rem; background-color: rgba(255, 255, 255, .1); width: 100%; height: auto; display: flex; justify-content: center;">
+	<img src="./public/logo.svg" alt="" />
+</div>
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+<h3 align="center">PortBoard</h3>
 
-## What's next? How do I make an app with this?
+<p align="center">Open source BFF(Backend For Frontend) for managing a portfolio content.</p>
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+## Tech Stack
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+- [Next.js](https://nextjs.org/) – framework
+- [TypeScript](https://www.typescriptlang.org/) – language
+- [Shadcn UI](https://ui.shadcn.com/) - User interface components library
+- [Drizzle](https://orm.drizzle.team/) - Object-Relational Mapping
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+## Features
 
-## Learn More
+- [ ] Authentication(Login, Password reset, Profile)
+- [	] Users management
+- [	] Experiences management
+- [	] Skills management
+- [ ] Blog articles
+- [ ] Pages(Block)
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+## Installation and configuration
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+To install and get the project running locally:
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+- Clone the repository
 
-## How do I deploy this?
+```sh
+git clone https://github.com/Aboubakary833/portfolio-board.git
+```
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+- Install dependencies with your favourite tool
+
+```sh
+pnpm install
+```
+
+- Setup a Postgres database and run the migration with
+
+```sh
+pnpm run db:generate && pnpm run db:migrate
+```
+
+- Run the project
+
+```sh
+pnpm run dev # or pnpm run preview
+```
