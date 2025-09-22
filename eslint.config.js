@@ -7,7 +7,7 @@ const compat = new FlatCompat({
   baseDirectory: import.meta.dirname,
 });
 
-export default tseslint.config(
+export default [
   {
     ignores: [".next"],
   },
@@ -58,4 +58,4 @@ export default tseslint.config(
       },
     },
   },
-);
+];
