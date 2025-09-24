@@ -1,6 +1,7 @@
 import { env } from "~/env";
 import nodemailer from "nodemailer";
 import { getOtpMailContent, LoginVerify } from "~/emails";
+import type SMTPPool from "nodemailer/lib/smtp-pool";
 
 type MailResponse = {
   succeeded: boolean;
@@ -10,7 +11,6 @@ type MailResponse = {
 const mailFrom = `${env.DEFAULT_USER_NAME} <${env.ZOHO_USER_EMAIL}>`;
 
 export const transporter = nodemailer.createTransport({
-  //@ts-ignore
   host: env.ZOHO_SMTP_HOST,
   port: env.ZOHO_SMTP_PORT,
   secure: true,
@@ -18,7 +18,7 @@ export const transporter = nodemailer.createTransport({
     user: env.ZOHO_USER_EMAIL,
     pass: env.ZOHO_USER_PASSWORD,
   },
-});
+} as SMTPPool.MailOptions);
 
 export const sendLoginOtpMail = async (email: string, otp: string) => {
   const html = await getOtpMailContent(LoginVerify, otp);
@@ -44,5 +44,3 @@ export const sendLoginOtpMail = async (email: string, otp: string) => {
 
   return response;
 };
-
-export const sendResetOtpMail = async (email: string, otp: string) => {};

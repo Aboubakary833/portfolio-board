@@ -18,9 +18,9 @@ export default function ResetPassword({ otp }: ResetPasswordProps) {
           A new password reset request has been made to your user account.
         </Text>
         <Text>
-          We want to make sure it's really you. Please provide the following
-          code. If you didn't request this reset request, there's nothing to
-          worry about, you can safely ignore it.
+          We want to make sure it&apos;s really you. Please provide the
+          following code. If you didn&apos;t request this reset request,
+          there&apos;s nothing to worry about, you can safely ignore it.
         </Text>
       </div>
 

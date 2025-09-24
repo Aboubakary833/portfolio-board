@@ -1,23 +1,23 @@
 import { FlatCompat } from "@eslint/eslintrc";
-import tsEslint from "@typescript-eslint/eslint-plugin";
-import tsParser from "@typescript-eslint/parser";
-/** @ts-expect-error - eslint-plugin-drizzle is untyped */
+import { globalIgnores } from "eslint/config";
+// @ts-expect-error -- no types for this plugin
 import drizzle from "eslint-plugin-drizzle";
+import tsParser from "@typescript-eslint/parser";
 
 const compat = new FlatCompat({
   baseDirectory: import.meta.dirname,
 });
 
-/** @type {import("eslint").Linter.Config[]} */
-const configs = [
-  ...compat.extends(
-    "next/core-web-vitals",
-    "plugin:@typescript-eslint/recommended-type-checked",
-    "plugin:@typescript-eslint/stylistic-type-checked",
-  ),
+const config = [
+  ...compat.config({
+    extends: [
+      "next/core-web-vitals",
+      "plugin:@typescript-eslint/recommended-type-checked",
+      "plugin:@typescript-eslint/stylistic-type-checked",
+    ],
+  }),
   {
     plugins: {
-      "@typescript-eslint": tsEslint,
       drizzle,
     },
     languageOptions: {
@@ -67,6 +67,7 @@ const configs = [
       ],
     },
   },
+  globalIgnores(["./.next/*", "eslint.config.js", "prettier.config.js"]),
 ];
 
-export default configs;
+export default config;

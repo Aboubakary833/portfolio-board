@@ -30,7 +30,7 @@ export async function encryptSession(payload: SessionPayload) {
     .sign(encodedKey);
 }
 
-export async function decryptSession(session: string = "") {
+export async function decryptSession(session = "") {
   try {
     const { payload } = await jwtVerify(session, encodedKey, {
       algorithms: ["HS256"],
@@ -38,7 +38,7 @@ export async function decryptSession(session: string = "") {
 
     return payload as SessionPayload;
   } catch (error) {
-    console.log("Failed to verify session");
+    console.log("Session verification failed:", error);
   }
 }
 
@@ -56,7 +56,7 @@ export async function createSession(id: string) {
   });
 }
 
-export const generateOTP = (length: number = 6): string => {
+export const generateOTP = (length = 6): string => {
   const buffer = randomBytes(64);
   const otp = (
     Number.parseInt(createHash("sha256").update(buffer).digest("hex"), 16) %
@@ -84,7 +84,7 @@ export async function decryptOtpInfo(id: string) {
 
     return payload as TwoFactorPayload;
   } catch (error) {
-    console.log("Failed to decrypt otp.");
+    console.log("Failed to decrypt otp:", error);
   }
 }
 

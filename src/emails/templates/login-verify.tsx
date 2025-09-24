@@ -16,9 +16,9 @@ export default function LoginVerify({ otp }: LoginVerifyProps) {
         <Text>Hello, </Text>
         <Text>A new login request has been made to your user account.</Text>
         <Text>
-          We want to make sure it's really you. Please provide the following
-          code. If you didn't request this email, there's nothing to worry
-          about, you can safely ignore it.
+          We want to make sure it&apos;s really you. Please provide the
+          following code. If you didn&apos;t request this email, there&apos;s
+          nothing to worry about, you can safely ignore it.
         </Text>
       </div>
 

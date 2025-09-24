@@ -17,7 +17,7 @@ import { Button } from "~/components/ui/button";
 import { setValidationError } from "~/lib/forms";
 import { toast } from "~/components/toast";
 import type { LoginFormSchema } from "./definition";
-import { LoaderCircle, LoaderPinwheel } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 
 export default function LoginForm() {
   const form = useForm<zod.infer<typeof LoginFormSchema>>({
@@ -40,7 +40,7 @@ export default function LoginForm() {
     if (state.message) {
       toast({ type: "error", message: state.message });
     }
-  }, [state]);
+  }, [state, form]);
 
   return (
     <Form {...form}>

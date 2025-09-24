@@ -5,7 +5,7 @@ import { exit } from "node:process";
 import { env } from "~/env";
 import { eq } from "drizzle-orm";
 
-(async function () {
+void (async function () {
   //DEFAULT USER SEEDERc
   const hashedPassword = await bcrypt.hash(env.DEFAULT_USER_PASSWORD, 10);
   const data: typeof users.$inferInsert = {
@@ -22,11 +22,13 @@ import { eq } from "drizzle-orm";
     exit(0);
   }
 
-  await db
-    .insert(users)
+  db.insert(users)
     .values(data)
     .then(() => {
       console.log("Default user created successfully.");
       exit(0);
+    })
+    .catch((_) => {
+      console.log("Error while creating the user.");
     });
 })();
