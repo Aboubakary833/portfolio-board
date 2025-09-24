@@ -2,6 +2,7 @@ import { env } from "~/env";
 import nodemailer from "nodemailer";
 import { getOtpMailContent, LoginVerify } from "~/emails";
 import type SMTPPool from "nodemailer/lib/smtp-pool";
+import type Mail from "nodemailer/lib/mailer";
 
 type MailResponse = {
   succeeded: boolean;
@@ -9,6 +10,12 @@ type MailResponse = {
 };
 
 const mailFrom = `${env.DEFAULT_USER_NAME} <${env.ZOHO_USER_EMAIL}>`;
+
+const attachments: Mail.Attachment[] = [{
+    filename: "logo.svg",
+    path: "https://5owtk4h78x.ufs.sh/f/P60Ao1NuIEM95eEfgciqKb74vhIRZuWonTSx6y80dXgerMzA",
+    cid: "logo@portboard.vercel.com",// If you modify this, don't forget to do the same in the getOtpMailContent function
+  }]
 
 export const transporter = nodemailer.createTransport({
   host: env.ZOHO_SMTP_HOST,
@@ -30,6 +37,7 @@ export const sendLoginOtpMail = async (email: string, otp: string) => {
       to: email,
       subject: "Login confirmation",
       html,
+      attachments,
     },
     (err) => {
       if (err) {

@@ -9,7 +9,15 @@ import {
   Tailwind,
 } from "@react-email/components";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+interface LayoutProps {
+  logoUrl?: string;
+  children: React.ReactNode;
+}
+
+export default function Layout({
+  logoUrl = "https://5owtk4h78x.ufs.sh/f/P60Ao1NuIEM9NhvUb7aORG6hIuWSTkXa93goLU8zrelCEAxQ",
+  children,
+}: LayoutProps) {
   return (
     <Html lang="en">
       <Head>
@@ -29,7 +37,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Container className="mx-auto my-[40px] max-w-[465px] rounded border border-solid border-[#eee] p-[20px]">
             <Section>
               <Img
-                src="https://5owtk4h78x.ufs.sh/f/P60Ao1NuIEM9NhvUb7aORG6hIuWSTkXa93goLU8zrelCEAxQ"
+                src={logoUrl}
                 alt="Logo Portboard"
                 width={60}
                 height={60}
