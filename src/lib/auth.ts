@@ -19,6 +19,16 @@ type TwoFactorPayload = JWTPayload & {
   email: string;
 };
 
+export type OtpInfos = {
+  otp: string;
+  email: string;
+};
+
+export enum AuthCookieType {
+  Login = "LOGIN_ATTEMPT",
+  PasswordReset = "PASSWORD_RESET_REQUEST",
+}
+
 const appKey = env.APP_KEY;
 const encodedKey = new TextEncoder().encode(appKey);
 
@@ -104,11 +114,11 @@ export async function createUserOTP(email: string, type: MailableOtpType) {
       { otp: hashedOTP, email },
       { ex: expiresAt },
     );
-    cookieStore.set("LOGIN_ATTEMPT", otpInfoToken);
+    cookieStore.set(AuthCookieType.Login, otpInfoToken);
 
     return otp;
   }
-  cookieStore.set("PASSWORD_RESET_REQUEST", otpInfoToken);
+  cookieStore.set(AuthCookieType.PasswordReset, otpInfoToken);
   await redisStore.set(
     `password_reset:${id}`,
     { otp: hashedOTP, email },

@@ -2,7 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import type * as zod from "zod";
-import { loginAction } from "./action";
+import { login } from "./action";
 import { useActionState, useEffect } from "react";
 import {
   Form,
@@ -27,7 +27,7 @@ export default function LoginForm() {
     },
     mode: "onChange",
   });
-  const [state, login, pending] = useActionState(loginAction, undefined);
+  const [state, loginAction, pending] = useActionState(login, undefined);
 
   useEffect(() => {
     if (!state) return;
@@ -44,7 +44,7 @@ export default function LoginForm() {
 
   return (
     <Form {...form}>
-      <form action={login}>
+      <form action={loginAction}>
         <FormField
           control={form.control}
           name="email"

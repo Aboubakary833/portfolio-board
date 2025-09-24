@@ -12,7 +12,7 @@ import { sendLoginOtpMail } from "~/lib/mails";
 
 const INVALID_CREDENTIALS_MESSAGE = "Invalid credentials.";
 
-export async function loginAction(_: FormState, formData: FormData) {
+export async function login(_: FormState, formData: FormData) {
   const validation = LoginFormSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),

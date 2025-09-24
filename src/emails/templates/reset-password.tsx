@@ -2,7 +2,6 @@ import { Heading, Text } from "@react-email/components";
 import Layout from "../layout";
 import type { OtpMailComponentProps } from "..";
 
-
 export default function ResetPassword({ otp, logoUrl }: OtpMailComponentProps) {
   return (
     <Layout logoUrl={logoUrl}>

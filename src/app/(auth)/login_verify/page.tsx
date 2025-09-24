@@ -1,4 +1,12 @@
 import type { Metadata } from "next";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import VerificationForm from "./form";
 
 export const metadata: Metadata = {
   title: "Login verification",
@@ -6,5 +14,17 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <div>Hello, this is the login verify page</div>;
+  return (
+    <Card>
+      <CardHeader className="text-center">
+        <CardTitle className="text-xl">Verification</CardTitle>
+        <CardDescription>
+          Please, enter the six digits code sent to your email.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <VerificationForm />
+      </CardContent>
+    </Card>
+  );
 }
