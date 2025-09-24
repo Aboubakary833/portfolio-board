@@ -22,7 +22,8 @@ import { eq } from "drizzle-orm";
     exit(0);
   }
 
-  db.insert(users)
+  await db
+    .insert(users)
     .values(data)
     .then(() => {
       console.log("Default user created successfully.");

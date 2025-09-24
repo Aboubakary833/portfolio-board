@@ -3,9 +3,9 @@ import nodemailer from "nodemailer";
 import { getOtpMailContent, LoginVerify } from "~/emails";
 
 type MailResponse = {
-	succeeded: boolean;
-	errorMessage?: string;
-}
+  succeeded: boolean;
+  errorMessage?: string;
+};
 
 const mailFrom = `${env.DEFAULT_USER_NAME} <${env.ZOHO_USER_EMAIL}>`;
 
@@ -22,7 +22,7 @@ export const transporter = nodemailer.createTransport({
 
 export const sendLoginOtpMail = async (email: string, otp: string) => {
   const html = await getOtpMailContent(LoginVerify, otp);
-  let response: MailResponse = {succeeded: true}
+  let response: MailResponse = { succeeded: true };
 
   transporter.sendMail(
     {
@@ -34,9 +34,10 @@ export const sendLoginOtpMail = async (email: string, otp: string) => {
     (err) => {
       if (err) {
         response = {
-			succeeded: false,
-			errorMessage: "An error happened while sending login confirmation mail.",
-		}
+          succeeded: false,
+          errorMessage:
+            "An error happened while sending login confirmation mail.",
+        };
       }
     },
   );
