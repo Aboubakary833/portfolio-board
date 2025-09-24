@@ -1,9 +1,9 @@
 function AuthLayout({ children }: { children: React.ReactNode }) {
-	return (
-		<div className="w-screen min-h-svh flex items-center justify-center bg-muted">
-			{children}
-		</div>
-	);
+  return (
+    <div className="bg-muted flex min-h-svh w-screen items-center justify-center">
+      {children}
+    </div>
+  );
 }
 
 export default AuthLayout;

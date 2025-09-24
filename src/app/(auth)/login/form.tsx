@@ -17,6 +17,7 @@ import { Button } from "~/components/ui/button";
 import { setValidationError } from "~/lib/forms";
 import { toast } from "~/components/toast";
 import type { LoginFormSchema } from "./definition";
+import { LoaderCircle, LoaderPinwheel } from "lucide-react";
 
 export default function LoginForm() {
   const form = useForm<zod.infer<typeof LoginFormSchema>>({
@@ -24,9 +25,9 @@ export default function LoginForm() {
       email: "",
       password: "",
     },
-	mode: "onChange",
+    mode: "onChange",
   });
-  const [state, login] = useActionState(loginAction, undefined);
+  const [state, login, pending] = useActionState(loginAction, undefined);
 
   useEffect(() => {
     if (!state) return;
@@ -81,8 +82,15 @@ export default function LoginForm() {
         />
 
         <div className="mt-8">
-          <Button type="submit" size="sm" className="w-full">
-            Submit
+          <Button type="submit" size="sm" className="w-full" disabled={pending}>
+            {pending ? (
+              <>
+                <LoaderCircle className="h-4 w-5 animate-spin" />
+                <span className="ml-2">Submitting</span>
+              </>
+            ) : (
+              "Submit"
+            )}
           </Button>
         </div>
       </form>

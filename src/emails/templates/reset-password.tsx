@@ -14,11 +14,13 @@ export default function ResetPassword({ otp }: ResetPasswordProps) {
 
       <div>
         <Text>Hello, </Text>
-        <Text>A new password reset request has been made to your user account.</Text>
+        <Text>
+          A new password reset request has been made to your user account.
+        </Text>
         <Text>
           We want to make sure it's really you. Please provide the following
-          code. If you didn't request this reset request, there's nothing to worry
-          about, you can safely ignore it.
+          code. If you didn't request this reset request, there's nothing to
+          worry about, you can safely ignore it.
         </Text>
       </div>
 

@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-	title: "Dashboard",
-}
+  title: "Dashboard",
+};
 
 export default function Page() {
-	return (
-		<div>
-			Login
-		</div>
-	);
+  return <div>Login</div>;
 }
