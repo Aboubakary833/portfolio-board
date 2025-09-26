@@ -1,14 +1,13 @@
 import bcrypt from "bcrypt";
 import { eq } from "drizzle-orm";
-import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension/adapters/request-cookies";
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
-import * as zod from "zod";
 import { redisStore } from "~/constants";
+import { OtpFormSchema } from "~/definitions/auth";
 import {
   AuthCookieType,
   createSession,
-  decryptOtpInfo,
+  getOtpInfoFromCookies,
   type OtpInfos,
 } from "~/lib/auth";
 import { db } from "~/server/db";
@@ -16,39 +15,20 @@ import { users } from "~/server/db/schema";
 
 type FormState = { message: string } | undefined;
 
-const OtpSchema = zod.object({
-  otp: zod
-    .string()
-    .length(6, { error: "OTP must be 6 digits long" })
-    .regex(/^\d+$/, { error: "OTP must contain only digits" }),
-});
 
-async function getTwoFactorPayloadFromCookies(store: ReadonlyRequestCookies) {
-  const otpCookie = store.get(AuthCookieType.Login);
-
-  if (!otpCookie) redirect("/login", RedirectType.replace);
-  const twoFactorPayload = await decryptOtpInfo(otpCookie.value);
-
-  if (!twoFactorPayload) {
-    store.delete(AuthCookieType.Login);
-    redirect("/login", RedirectType.replace);
-  }
-
-  return twoFactorPayload;
-}
-
-export async function verify(_: FormState, formData: FormData) {
-  const validation = OtpSchema.safeParse({ otp: formData.get("otp") });
+export async function verifyLoginOTP(_: FormState, formData: FormData) {
+  const validation = OtpFormSchema.safeParse({ otp: formData.get("login_otp") });
   const cookieStore = await cookies();
 
   if (!validation.success) {
     return {
-      message: validation.error.name,
+      message: validation.error.message,
     };
   }
   const { otp } = validation.data;
-  const twoFactorPayload = await getTwoFactorPayloadFromCookies(cookieStore);
-  const otpInfos = await redisStore.get<OtpInfos>(twoFactorPayload.id);
+  const twoFactorPayload = await getOtpInfoFromCookies(AuthCookieType.Login);
+  const key = `login_attempt:${twoFactorPayload.id}`;
+  const otpInfos = await redisStore.get<OtpInfos>(key);
 
   if (!otpInfos) {
     return {
@@ -57,12 +37,16 @@ export async function verify(_: FormState, formData: FormData) {
   }
 
   if (twoFactorPayload.email !== otpInfos.email) {
+    await redisStore.del(key);
+    cookieStore.delete(AuthCookieType.Login);
+  
     return {
       message: "Invalid request. Go to the login page an try again.",
     };
   }
 
   if (!bcrypt.compareSync(otp, otpInfos.otp)) {
+    await redisStore.del(key);
     return {
       message: "Provided OTP is invalid.",
     };
@@ -76,11 +60,13 @@ export async function verify(_: FormState, formData: FormData) {
   });
 
   if (!user) {
+    await redisStore.del(key);
     cookieStore.delete(AuthCookieType.Login);
     redirect("/login", RedirectType.replace);
   }
 
-  await createSession(user.id);
+  await Promise.all([createSession(user.id), redisStore.del(key)]);
+  cookieStore.delete(AuthCookieType.Login);
 
   redirect("/", RedirectType.replace);
 }

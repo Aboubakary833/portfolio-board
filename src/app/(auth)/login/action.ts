@@ -6,13 +6,11 @@ import { redirect, RedirectType } from "next/navigation";
 import * as zod from "zod";
 import { db } from "~/server/db";
 import { users } from "~/server/db/schema";
-import { LoginFormSchema, type FormState } from "./definition";
-import { createUserOTP } from "~/lib/auth";
+import { createUserOTP, OtpType } from "~/lib/auth";
 import { sendLoginOtpMail } from "~/lib/mails";
+import { LoginFormSchema, type LoginFormState } from "~/definitions/auth";
 
-const INVALID_CREDENTIALS_MESSAGE = "Invalid credentials.";
-
-export async function login(_: FormState, formData: FormData) {
+export async function login(_: LoginFormState, formData: FormData) {
   const validation = LoginFormSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -35,11 +33,11 @@ export async function login(_: FormState, formData: FormData) {
 
   if (!user || !bcrypt.compareSync(password, user.password)) {
     return {
-      message: INVALID_CREDENTIALS_MESSAGE,
+      message: "Invalid credentials.",
     };
   }
 
-  const otp = await createUserOTP(email, "login");
+  const otp = await createUserOTP(email, OtpType.Login);
   const { succeeded, errorMessage } = await sendLoginOtpMail(email, otp);
 
   if (!succeeded) {
@@ -48,5 +46,5 @@ export async function login(_: FormState, formData: FormData) {
     };
   }
 
-  redirect("/login_verify", RedirectType.replace);
+  redirect("/login/verify", RedirectType.replace);
 }

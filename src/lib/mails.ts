@@ -1,6 +1,7 @@
+import "server-only";
 import { env } from "~/env";
 import nodemailer from "nodemailer";
-import { getOtpMailContent, LoginVerify } from "~/emails";
+import { getOtpMailContent, LoginVerify, ResetPassword } from "~/emails";
 import type SMTPPool from "nodemailer/lib/smtp-pool";
 import type Mail from "nodemailer/lib/mailer";
 
@@ -29,7 +30,7 @@ export const transporter = nodemailer.createTransport({
   },
 } as SMTPPool.MailOptions);
 
-export const sendLoginOtpMail = async (email: string, otp: string) => {
+export async function sendLoginOtpMail(email: string, otp: string) {
   const html = await getOtpMailContent(LoginVerify, otp);
   let response: MailResponse = { succeeded: true };
 
@@ -54,3 +55,29 @@ export const sendLoginOtpMail = async (email: string, otp: string) => {
 
   return response;
 };
+
+export async function sendPasswordResetOtpMail(email: string, otp: string) {
+  const html = await getOtpMailContent(ResetPassword, otp);
+  let response: MailResponse = { succeeded: true };
+
+  transporter.sendMail(
+    {
+      from: mailFrom,
+      to: email,
+      subject: "Password reset confirmation",
+      html,
+      attachments,
+    },
+    (err) => {
+      if (err) {
+        response = {
+          succeeded: false,
+          errorMessage:
+            "An error happened while sending password reset confirmation mail.",
+        };
+      }
+    },
+  );
+
+  return response;
+}

@@ -2,22 +2,23 @@ import "server-only";
 
 import bcrypt from "bcrypt";
 import { cookies } from "next/headers";
-import { env } from "~/env";
 import { randomBytes, createHash } from "node:crypto";
-import { SignJWT, jwtVerify, type JWTPayload } from "jose";
+import { type JWTPayload } from "jose";
 import { redisStore } from "~/constants";
+import { redirect, RedirectType } from "next/navigation";
+import { decrypt, encrypt } from "./jwt";
 
-type MailableOtpType = "login" | "passwordReset";
-
-type SessionPayload = JWTPayload & {
+export type SessionPayload = JWTPayload & {
   id: string;
   expiresAt: Date;
 };
 
-type TwoFactorPayload = JWTPayload & {
+export type OtpInfoPayload = JWTPayload & {
   id: string;
   email: string;
 };
+
+export type PasswordResetPayload = JWTPayload & { email: string; }
 
 export type OtpInfos = {
   otp: string;
@@ -27,34 +28,19 @@ export type OtpInfos = {
 export enum AuthCookieType {
   Login = "LOGIN_ATTEMPT",
   PasswordReset = "PASSWORD_RESET_REQUEST",
+  NewPassword = "NEW_PASSWORD_TOKEN",
 }
 
-const appKey = env.APP_KEY;
-const encodedKey = new TextEncoder().encode(appKey);
-
-export async function encryptSession(payload: SessionPayload) {
-  return new SignJWT(payload)
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime("7d")
-    .sign(encodedKey);
+export enum OtpType {
+  Login = "login",
+  PasswordReset = "password_reset",
 }
 
-export async function decryptSession(session = "") {
-  try {
-    const { payload } = await jwtVerify(session, encodedKey, {
-      algorithms: ["HS256"],
-    });
 
-    return payload as SessionPayload;
-  } catch (error) {
-    console.log("Session verification failed:", error);
-  }
-}
 
 export async function createSession(id: string) {
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  const session = await encryptSession({ id, expiresAt });
+  const session = await encrypt({ id, expiresAt });
   const cookieStore = await cookies();
 
   cookieStore.set("user_session", session, {
@@ -78,37 +64,17 @@ export const generateOTP = (length = 6): string => {
   return otp.padStart(length, "0");
 };
 
-export async function encryptOtpInfo(payload: TwoFactorPayload) {
-  return new SignJWT(payload)
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime("16min")
-    .sign(encodedKey);
-}
-
-export async function decryptOtpInfo(id: string) {
-  try {
-    const { payload } = await jwtVerify(id, encodedKey, {
-      algorithms: ["HS256"],
-    });
-
-    return payload as TwoFactorPayload;
-  } catch (error) {
-    console.log("Failed to decrypt otp:", error);
-  }
-}
-
-export async function createUserOTP(email: string, type: MailableOtpType) {
+export async function createUserOTP(email: string, type: OtpType) {
   const id = crypto.randomUUID();
   const otp = generateOTP();
   const expiresAt = 15 * 60;
   const [hashedOTP, otpInfoToken, cookieStore] = await Promise.all([
     bcrypt.hash(otp, 10),
-    encryptOtpInfo({ id, email }),
+    encrypt({ id, email }),
     cookies(),
   ]);
 
-  if (type === "login") {
+  if (type === OtpType.Login) {
     await redisStore.set(
       `login_attempt:${id}`,
       { otp: hashedOTP, email },
@@ -126,4 +92,21 @@ export async function createUserOTP(email: string, type: MailableOtpType) {
   );
 
   return otp;
+}
+
+export async function getOtpInfoFromCookies(type: AuthCookieType) {
+  const cookieStore = await cookies();
+  const redirectTo = type === AuthCookieType.Login ? "/login" : "/password_reset";
+  const info = cookieStore.get(type);
+
+
+    if (!info) redirect(redirectTo, RedirectType.replace);
+    const otpInfoPayload = await decrypt<OtpInfoPayload>(info.value);
+  
+    if (!otpInfoPayload) {
+      cookieStore.delete(AuthCookieType.Login);
+      redirect(redirectTo, RedirectType.replace);
+    }
+  
+    return otpInfoPayload;
 }

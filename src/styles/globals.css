@@ -124,4 +124,8 @@
 	.toaster [data-content] {
 		@apply w-full;
 	}
+
+  .underlined-link {
+    @apply underline underline-offset-4 hover:opacity-50 transition-opacity;
+  }
 }

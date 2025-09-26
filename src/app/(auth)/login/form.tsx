@@ -16,8 +16,8 @@ import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import { setValidationError } from "~/lib/forms";
 import { toast } from "~/components/toast";
-import type { LoginFormSchema } from "./definition";
 import { LoaderCircle } from "lucide-react";
+import type { LoginFormSchema } from "~/definitions/auth";
 
 export default function LoginForm() {
   const form = useForm<zod.infer<typeof LoginFormSchema>>({
