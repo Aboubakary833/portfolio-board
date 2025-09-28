@@ -12,7 +12,10 @@ import { verifyLoginOTP } from "./action";
 import { toast } from "~/components/toast";
 
 export default function VerificationForm() {
-  const [state, verifyAction, pending] = useActionState(verifyLoginOTP, undefined);
+  const [state, verifyAction, pending] = useActionState(
+    verifyLoginOTP,
+    undefined,
+  );
 
   useEffect(() => {
     if (!state) return;
@@ -22,7 +25,12 @@ export default function VerificationForm() {
 
   return (
     <form action={verifyAction}>
-      <InputOTP name="login_otp" autoFocus pattern={REGEXP_ONLY_DIGITS} maxLength={6}>
+      <InputOTP
+        name="login_otp"
+        autoFocus
+        pattern={REGEXP_ONLY_DIGITS}
+        maxLength={6}
+      >
         <InputOTPGroup>
           <InputOTPSlot index={0} />
           <InputOTPSlot index={1} />

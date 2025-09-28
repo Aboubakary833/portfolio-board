@@ -1,7 +1,7 @@
 import "server-only";
 import { env } from "~/env";
 import nodemailer from "nodemailer";
-import { getOtpMailContent, LoginVerify, ResetPassword } from "~/emails";
+import { getMailContent, LoginVerify, PasswordChanged, ResetPassword } from "~/emails";
 import type SMTPPool from "nodemailer/lib/smtp-pool";
 import type Mail from "nodemailer/lib/mailer";
 
@@ -31,7 +31,7 @@ export const transporter = nodemailer.createTransport({
 } as SMTPPool.MailOptions);
 
 export async function sendLoginOtpMail(email: string, otp: string) {
-  const html = await getOtpMailContent(LoginVerify, otp);
+  const html = await getMailContent(LoginVerify, { otp });
   let response: MailResponse = { succeeded: true };
 
   transporter.sendMail(
@@ -54,10 +54,10 @@ export async function sendLoginOtpMail(email: string, otp: string) {
   );
 
   return response;
-};
+}
 
 export async function sendPasswordResetOtpMail(email: string, otp: string) {
-  const html = await getOtpMailContent(ResetPassword, otp);
+  const html = await getMailContent(ResetPassword, { otp });
   let response: MailResponse = { succeeded: true };
 
   transporter.sendMail(
@@ -80,4 +80,23 @@ export async function sendPasswordResetOtpMail(email: string, otp: string) {
   );
 
   return response;
+}
+
+export async function sendPasswordChangedMail(email: string) {
+  const html = await getMailContent(PasswordChanged, {});
+
+  transporter.sendMail(
+    {
+      from: mailFrom,
+      to: email,
+      subject: "Password changed",
+      html,
+      attachments,
+    },
+    (err) => {
+      if (err) {
+        console.log("Nodemailer:", err.message);
+      }
+    },
+  );
 }

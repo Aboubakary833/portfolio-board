@@ -24,14 +24,17 @@ function PasswordResetForm() {
       email: "",
     },
   });
-  const [state, resetAction, pending] = useActionState(sendResetRequestOTP, undefined);
+  const [state, resetAction, pending] = useActionState(
+    sendResetRequestOTP,
+    undefined,
+  );
 
   useEffect(() => {
-	if (state) {
-		const { message } = state;
-		toast({ type: "error", message })
-	}
-  }, [state])
+    if (state) {
+      const { message } = state;
+      toast({ type: "error", message });
+    }
+  }, [state]);
 
   return (
     <Form {...form}>
@@ -54,18 +57,18 @@ function PasswordResetForm() {
           )}
         />
 
-		<div className="mt-8">
-        <Button type="submit" size="sm" className="w-full" disabled={pending}>
-          {pending ? (
-            <>
-              <LoaderCircle className="h-4 w-5 animate-spin" />
-              <span className="ml-2">Submitting</span>
-            </>
-          ) : (
-            "Submit"
-          )}
-        </Button>
-      </div>
+        <div className="mt-8">
+          <Button type="submit" size="sm" className="w-full" disabled={pending}>
+            {pending ? (
+              <>
+                <LoaderCircle className="h-4 w-5 animate-spin" />
+                <span className="ml-2">Submitting</span>
+              </>
+            ) : (
+              "Submit"
+            )}
+          </Button>
+        </div>
       </form>
     </Form>
   );

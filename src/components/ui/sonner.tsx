@@ -1,10 +1,34 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import { useEffect } from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
+import { toast, type ToastProps } from "../toast";
+import { TOAST_COOKIE_NAME } from "~/constants";
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
+  useEffect(() => {
+    window.cookieStore
+      .get(TOAST_COOKIE_NAME)
+      .then((_cookie) => {
+        const value = _cookie?.value;
+        if (value === undefined) return;
+
+        try {
+          const toastPayload = JSON.parse(value) as ToastProps;
+          toast({
+            type: toastPayload.type ?? "error",
+            message: toastPayload.message ?? "Something goes wrong.",
+          });
+        } catch (error) {
+          console.error("Parse error:", error);
+        }
+      })
+      .catch(() => {
+        console.error("Error while reading Toast cookie.");
+      });
+  }, []);
 
   return (
     <Sonner

@@ -8,13 +8,21 @@ import { db } from "~/server/db";
 import { users } from "~/server/db/schema";
 import { createUserOTP, OtpType } from "~/lib/auth";
 import { sendLoginOtpMail } from "~/lib/mails";
-import { LoginFormSchema, type LoginFormState } from "~/definitions/auth";
+import { LoginFormSchema } from "~/definitions/auth";
 
-export async function login(_: LoginFormState, formData: FormData) {
-  const validation = LoginFormSchema.safeParse({
-    email: formData.get("email"),
-    password: formData.get("password"),
-  });
+
+type FormState =
+  | {
+      errors?: {
+        email?: string[];
+        password?: string[];
+      };
+      message?: string;
+    }
+  | undefined;
+
+export async function login(_: FormState, formData: FormData) {
+  const validation = LoginFormSchema.safeParse(Object.fromEntries(formData));
 
   if (!validation.success) {
     return {

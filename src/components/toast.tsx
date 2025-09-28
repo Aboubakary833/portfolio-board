@@ -6,7 +6,7 @@ import { toast as sourceToast } from "sonner";
 
 type ToastType = "success" | "error" | "warning";
 
-type ToastProps = {
+export type ToastProps = {
   id?: string;
   type?: ToastType;
   message: React.ReactNode;

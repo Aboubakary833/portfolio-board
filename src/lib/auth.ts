@@ -18,7 +18,7 @@ export type OtpInfoPayload = JWTPayload & {
   email: string;
 };
 
-export type PasswordResetPayload = JWTPayload & { email: string; }
+export type PasswordResetPayload = JWTPayload & { email: string };
 
 export type OtpInfos = {
   otp: string;
@@ -28,15 +28,12 @@ export type OtpInfos = {
 export enum AuthCookieType {
   Login = "LOGIN_ATTEMPT",
   PasswordReset = "PASSWORD_RESET_REQUEST",
-  NewPassword = "NEW_PASSWORD_TOKEN",
 }
 
 export enum OtpType {
   Login = "login",
   PasswordReset = "password_reset",
 }
-
-
 
 export async function createSession(id: string) {
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -96,17 +93,17 @@ export async function createUserOTP(email: string, type: OtpType) {
 
 export async function getOtpInfoFromCookies(type: AuthCookieType) {
   const cookieStore = await cookies();
-  const redirectTo = type === AuthCookieType.Login ? "/login" : "/password_reset";
+  const redirectTo =
+    type === AuthCookieType.Login ? "/login" : "/password_reset";
   const info = cookieStore.get(type);
 
+  if (!info) redirect(redirectTo, RedirectType.replace);
+  const otpInfoPayload = await decrypt<OtpInfoPayload>(info.value);
 
-    if (!info) redirect(redirectTo, RedirectType.replace);
-    const otpInfoPayload = await decrypt<OtpInfoPayload>(info.value);
-  
-    if (!otpInfoPayload) {
-      cookieStore.delete(AuthCookieType.Login);
-      redirect(redirectTo, RedirectType.replace);
-    }
-  
-    return otpInfoPayload;
+  if (!otpInfoPayload) {
+    cookieStore.delete(AuthCookieType.Login);
+    redirect(redirectTo, RedirectType.replace);
+  }
+
+  return otpInfoPayload;
 }

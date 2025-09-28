@@ -22,20 +22,20 @@ export async function sendResetRequestOTP(_: FormState, formData: FormData) {
 
   const { email } = validation.data;
   const user = await db.query.users.findFirst({
-	where: eq(users.email, email),
-	columns: { id: true },
+    where: eq(users.email, email),
+    columns: { id: true },
   });
 
   if (user) {
-	const otp = await createUserOTP(email, OtpType.PasswordReset);
-	const response = await sendPasswordResetOtpMail(email, otp);
+    const otp = await createUserOTP(email, OtpType.PasswordReset);
+    const response = await sendPasswordResetOtpMail(email, otp);
 
-	if (!response.succeeded) {
-		return {
-			message: response.errorMessage!,
-		}
-	}
+    if (!response.succeeded) {
+      return {
+        message: response.errorMessage!,
+      };
+    }
   }
 
-  redirect("/password_reset_verify", RedirectType.replace);
+  redirect("/password_reset/verify", RedirectType.replace);
 }
