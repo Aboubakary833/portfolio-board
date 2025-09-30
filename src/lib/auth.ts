@@ -70,23 +70,16 @@ export async function createUserOTP(email: string, type: OtpType) {
     encrypt({ id, email }),
     cookies(),
   ]);
+  const payload = { otp: hashedOTP, email };
 
   if (type === OtpType.Login) {
-    await redisStore.set(
-      `login_attempt:${id}`,
-      { otp: hashedOTP, email },
-      { ex: expiresAt },
-    );
+    await redisStore.set(`login_attempt:${id}`, payload, { ex: expiresAt });
     cookieStore.set(AuthCookieType.Login, otpInfoToken);
 
     return otp;
   }
   cookieStore.set(AuthCookieType.PasswordReset, otpInfoToken);
-  await redisStore.set(
-    `password_reset:${id}`,
-    { otp: hashedOTP, email },
-    { ex: expiresAt },
-  );
+  await redisStore.set(`password_reset:${id}`, payload, { ex: expiresAt });
 
   return otp;
 }
@@ -106,4 +99,9 @@ export async function getOtpInfoFromCookies(type: AuthCookieType) {
   }
 
   return otpInfoPayload;
+}
+
+export async function deleteOtpCache(id: string, type: OtpType) {
+  const key = type === OtpType.Login ? `login_attempt:${id}` : `password_reset:${id}`;
+  await redisStore.del(key);
 }

@@ -10,6 +10,8 @@ import {
 } from "~/components/ui/input-otp";
 import { verifyLoginOTP } from "./action";
 import { toast } from "~/components/toast";
+import { OtpType } from "~/lib/auth";
+import ResendOtp from "~/components/resend-otp";
 
 export default function VerificationForm() {
   const [state, verifyAction, pending] = useActionState(
@@ -24,7 +26,8 @@ export default function VerificationForm() {
   }, [state]);
 
   return (
-    <form action={verifyAction}>
+    <>
+      <form action={verifyAction}>
       <InputOTP
         name="login_otp"
         autoFocus
@@ -57,5 +60,7 @@ export default function VerificationForm() {
         </Button>
       </div>
     </form>
+    <ResendOtp type={OtpType.Login} />
+    </>
   );
 }

@@ -3,12 +3,15 @@ import { eq } from "drizzle-orm";
 import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension/adapters/request-cookies";
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
+import { ATTEMPT_KEY_PREFIX } from "~/constants";
 import { INVALID_REQUEST_TOAST, redisStore } from "~/constants";
 import { OtpFormSchema } from "~/definitions/auth";
 import {
   AuthCookieType,
   createSession,
+  deleteOtpCache,
   getOtpInfoFromCookies,
+  OtpType,
   type OtpInfos,
 } from "~/lib/auth";
 import { storeToastCookie } from "~/lib/storage";
@@ -20,7 +23,10 @@ type FormState = { message: string } | undefined;
 let cookieStore: ReadonlyRequestCookies;
 
 async function deleteOtpCacheAndCookie(id: string) {
-  await redisStore.del(`login_attempt:${id}`);
+  await Promise.all([
+    deleteOtpCache(id, OtpType.Login),
+    redisStore.del(`${ATTEMPT_KEY_PREFIX}:${id}`),
+  ]);
   cookieStore.delete(AuthCookieType.Login);
 }
 
@@ -28,6 +34,7 @@ async function clearAllAndGoToLoginPage(otpId: string) {
   await Promise.all([
     storeToastCookie(INVALID_REQUEST_TOAST),
     deleteOtpCacheAndCookie(otpId),
+    
   ]);
 
   redirect("/login", RedirectType.replace);
@@ -72,11 +79,11 @@ export async function verifyLoginOTP(_: FormState, formData: FormData) {
   });
 
   if (!user) {
-    return await clearAllAndGoToLoginPage(id);
+    await clearAllAndGoToLoginPage(id);
   }
 
   await Promise.all([
-    createSession(user.id),
+    createSession(user!.id),
     deleteOtpCacheAndCookie(id),
   ]);
   

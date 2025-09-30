@@ -9,6 +9,8 @@ export const redisStore = new Redis({
 
 export const TOAST_COOKIE_NAME = "TOAST_CONTENT";
 
+export const ATTEMPT_KEY_PREFIX = "resend_otp_attempt";
+
 export const INVALID_REQUEST_TOAST: ToastProps = {
   type: "error",
   message: "Invalid request. Please retry.",

@@ -3,11 +3,14 @@ import { eq } from "drizzle-orm";
 import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension/adapters/request-cookies";
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
+import { ATTEMPT_KEY_PREFIX } from "~/constants";
 import { INVALID_REQUEST_TOAST, redisStore } from "~/constants";
 import { OtpFormSchema } from "~/definitions/auth";
 import {
   AuthCookieType,
+  deleteOtpCache,
   getOtpInfoFromCookies,
+  OtpType,
   type OtpInfos,
 } from "~/lib/auth";
 import { encrypt } from "~/lib/jwt";
@@ -23,7 +26,10 @@ const RESET_TOKEN_KEY_PREFIX = "reset_token";
 let cookieStore: ReadonlyRequestCookies;
 
 async function deleteOtpCacheAndCookie(id: string) {
-    await redisStore.del(`${OTP_INFO_KEY_PREFIX}:${id}`);
+    await Promise.all([
+      deleteOtpCache(id, OtpType.PasswordReset),
+      redisStore.del(`${ATTEMPT_KEY_PREFIX}:${id}`),
+    ]);
     cookieStore.delete(AuthCookieType.PasswordReset);
   }
 
@@ -75,7 +81,7 @@ export async function verifyResetPasswordOTP(_: FormState, formData: FormData) {
     });
 
   if (!user) {
-    return await clearAllAndGoToResetPage(id);
+    await clearAllAndGoToResetPage(id);
   }
 
   const resetToken = await encrypt({ email });
