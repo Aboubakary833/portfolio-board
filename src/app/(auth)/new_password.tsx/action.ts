@@ -2,7 +2,7 @@
 
 import * as zod from "zod";
 import { redirect, RedirectType } from "next/navigation";
-import { INVALID_REQUEST_TOAST, redisStore } from "~/constants";
+import { INVALID_REQUEST_TOAST, redisStore } from "~/constants/server";
 import { NewPasswordFormSchema } from "~/definitions/auth";
 import { decrypt } from "~/lib/jwt";
 import { db } from "~/server/db";

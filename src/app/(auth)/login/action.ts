@@ -6,9 +6,10 @@ import { redirect, RedirectType } from "next/navigation";
 import * as zod from "zod";
 import { db } from "~/server/db";
 import { users } from "~/server/db/schema";
-import { createUserOTP, OtpType } from "~/lib/auth";
+import { createUserOTP } from "~/lib/auth";
 import { sendLoginOtpMail } from "~/lib/mails";
 import { LoginFormSchema } from "~/definitions/auth";
+import { OtpType } from "~/constants/client";
 
 
 type FormState =

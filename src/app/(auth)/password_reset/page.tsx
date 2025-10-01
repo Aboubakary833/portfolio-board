@@ -20,7 +20,7 @@ export default function Page() {
       <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-xl">Reset password</CardTitle>
-          <CardDescription>
+          <CardDescription className="text-left">
             Enter your email address to receive the reset confirmation code.
           </CardDescription>
         </CardHeader>

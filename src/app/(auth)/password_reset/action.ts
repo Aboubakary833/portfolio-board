@@ -2,8 +2,9 @@
 
 import { eq } from "drizzle-orm";
 import { redirect, RedirectType } from "next/navigation";
+import { OtpType } from "~/constants/client";
 import { ResetFormSchema } from "~/definitions/auth";
-import { createUserOTP, OtpType } from "~/lib/auth";
+import { createUserOTP } from "~/lib/auth";
 import { sendPasswordResetOtpMail } from "~/lib/mails";
 import { db } from "~/server/db";
 import { users } from "~/server/db/schema";

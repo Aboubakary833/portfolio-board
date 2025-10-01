@@ -2,8 +2,9 @@
 
 import { eq } from "drizzle-orm";
 import { redirect, RedirectType } from "next/navigation";
-import { ATTEMPT_KEY_PREFIX, INVALID_REQUEST_TOAST, redisStore } from "~/constants";
-import { AuthCookieType, createUserOTP, deleteOtpCache, getOtpInfoFromCookies, OtpType } from "~/lib/auth";
+import { OtpType } from "~/constants/client";
+import { ATTEMPT_KEY_PREFIX, INVALID_REQUEST_TOAST, redisStore } from "~/constants/server";
+import { AuthCookieType, createUserOTP, deleteOtpCache, getOtpInfoFromCookies } from "~/lib/auth";
 import { sendLoginOtpMail, sendPasswordResetOtpMail } from "~/lib/mails";
 import { storeToastCookie } from "~/lib/storage";
 import { db } from "~/server/db";

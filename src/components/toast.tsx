@@ -27,7 +27,7 @@ export const toast = ({
         <div className="flex-shrink-0">{icon}</div>
         <div className="ms-3">
           <p className="mt-0.5 text-sm font-medium">
-            {message ?? "Il y'a eu une erreur"}
+            {message ?? "Unexpected error occured."}
           </p>
         </div>
       </div>

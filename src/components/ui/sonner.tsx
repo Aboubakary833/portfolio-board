@@ -4,7 +4,7 @@ import { useTheme } from "next-themes";
 import { useEffect } from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { toast, type ToastProps } from "../toast";
-import { TOAST_COOKIE_NAME } from "~/constants";
+import { TOAST_COOKIE_NAME } from "~/constants/client";
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();

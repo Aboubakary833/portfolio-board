@@ -1,16 +1,19 @@
+"use server";
+
 import bcrypt from "bcrypt";
 import { eq } from "drizzle-orm";
 import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension/adapters/request-cookies";
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
-import { ATTEMPT_KEY_PREFIX } from "~/constants";
-import { INVALID_REQUEST_TOAST, redisStore } from "~/constants";
+import { OtpType } from "~/constants/client";
+import { ATTEMPT_KEY_PREFIX } from "~/constants/server";
+import { INVALID_REQUEST_TOAST, redisStore } from "~/constants/server";
 import { OtpFormSchema } from "~/definitions/auth";
 import {
   AuthCookieType,
   deleteOtpCache,
   getOtpInfoFromCookies,
-  OtpType,
+  getOtpValidationError,
   type OtpInfos,
 } from "~/lib/auth";
 import { encrypt } from "~/lib/jwt";
@@ -49,10 +52,10 @@ export async function verifyResetPasswordOTP(_: FormState, formData: FormData) {
   });
 
   if (!validation.success) {
-    return {
-      message: validation.error.message,
-    };
+    const message = await getOtpValidationError(validation.error);
+    return { message };
   }
+
   const { otp } = validation.data;
   const { id, email } = await getOtpInfoFromCookies(AuthCookieType.Login);
   const otpCacheInfos = await redisStore.get<OtpInfos>(`${OTP_INFO_KEY_PREFIX}:${id}`);

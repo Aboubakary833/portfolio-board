@@ -17,9 +17,9 @@ export default function Page() {
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Verification</CardTitle>
+        <CardTitle className="text-xl">Login verification</CardTitle>
         <CardDescription>
-          Please, enter the six digits code sent to your email.
+          Please, enter the code sent to your email.
         </CardDescription>
       </CardHeader>
       <CardContent>

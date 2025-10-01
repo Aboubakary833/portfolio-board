@@ -1,12 +1,14 @@
-import "server-only";
+"use server";
 
 import bcrypt from "bcrypt";
 import { cookies } from "next/headers";
 import { randomBytes, createHash } from "node:crypto";
 import { type JWTPayload } from "jose";
-import { redisStore } from "~/constants";
+import { redisStore } from "~/constants/server";
 import { redirect, RedirectType } from "next/navigation";
 import { decrypt, encrypt } from "./jwt";
+import { OtpType } from "~/constants/client";
+import * as zod from "zod";
 
 export type SessionPayload = JWTPayload & {
   id: string;
@@ -30,11 +32,6 @@ export enum AuthCookieType {
   PasswordReset = "PASSWORD_RESET_REQUEST",
 }
 
-export enum OtpType {
-  Login = "login",
-  PasswordReset = "password_reset",
-}
-
 export async function createSession(id: string) {
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   const session = await encrypt({ id, expiresAt });
@@ -49,7 +46,7 @@ export async function createSession(id: string) {
   });
 }
 
-export const generateOTP = (length = 6): string => {
+export async function generateOTP (length = 6) {
   const buffer = randomBytes(64);
   const otp = (
     Number.parseInt(createHash("sha256").update(buffer).digest("hex"), 16) %
@@ -63,7 +60,7 @@ export const generateOTP = (length = 6): string => {
 
 export async function createUserOTP(email: string, type: OtpType) {
   const id = crypto.randomUUID();
-  const otp = generateOTP();
+  const otp = await generateOTP();
   const expiresAt = 15 * 60;
   const [hashedOTP, otpInfoToken, cookieStore] = await Promise.all([
     bcrypt.hash(otp, 10),
@@ -104,4 +101,12 @@ export async function getOtpInfoFromCookies(type: AuthCookieType) {
 export async function deleteOtpCache(id: string, type: OtpType) {
   const key = type === OtpType.Login ? `login_attempt:${id}` : `password_reset:${id}`;
   await redisStore.del(key);
+}
+
+export async function getOtpValidationError(error: zod.ZodError<{otp: string}>) {
+  const defaultErrorMessage = "OTP code validation failed.";
+  const properties = zod.treeifyError(error).properties;
+  
+  if (!properties?.otp) return defaultErrorMessage;
+  return properties.otp.errors[0] ?? defaultErrorMessage;
 }
