@@ -19,7 +19,7 @@ export const ResetFormSchema = zod.object({
 
 export const NewPasswordFormSchema = zod
   .object({
-    token: zod.string().nullable(),
+    token: zod.string().optional(),
     password: zod
       .string()
       .min(8, { error: "Password must be at least 8 characters long." })

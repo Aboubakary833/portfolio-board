@@ -17,9 +17,9 @@ export default function Page() {
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Nouveau mot de passe</CardTitle>
+        <CardTitle className="text-xl">New password</CardTitle>
         <CardDescription>
-          Please, enter your new password to complete the reset.
+          Please, define your new password.
         </CardDescription>
       </CardHeader>
       <CardContent>

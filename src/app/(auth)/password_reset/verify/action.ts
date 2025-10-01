@@ -57,7 +57,7 @@ export async function verifyResetPasswordOTP(_: FormState, formData: FormData) {
   }
 
   const { otp } = validation.data;
-  const { id, email } = await getOtpInfoFromCookies(AuthCookieType.Login);
+  const { id, email } = await getOtpInfoFromCookies(AuthCookieType.PasswordReset);
   const otpCacheInfos = await redisStore.get<OtpInfos>(`${OTP_INFO_KEY_PREFIX}:${id}`);
 
   if (!otpCacheInfos) {

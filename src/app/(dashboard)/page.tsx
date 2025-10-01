@@ -5,5 +5,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <div>Login</div>;
+  return <div>Welcome to your dashboard</div>;
 }

@@ -24,7 +24,7 @@ export default function NewPasswordForm() {
 	const searchParams = useSearchParams();
 	const form = useForm<zod.infer<typeof NewPasswordFormSchema>>({
 		defaultValues: {
-			token: searchParams.get("token"),
+			token: searchParams.get("token") ?? undefined,
 			password: "",
 			password_confirmation: "",
 		}
@@ -47,6 +47,22 @@ export default function NewPasswordForm() {
 	return (
 		<Form {...form}>
 			<form action={updateAction}>
+				
+				<FormField
+					control={form.control}
+					name="token"
+					render={({ field }) => (
+						<FormItem className="hidden">
+							<FormControl>
+								<Input
+									type="hidden"
+									{...field}
+								/>
+							</FormControl>
+						</FormItem>
+					)}
+
+				/>
 				
 				<FormField
 					control={form.control}
