@@ -2,8 +2,9 @@ import "~/styles/globals.css";
 
 import { type Metadata } from "next";
 import { Geist } from "next/font/google";
-import { ThemeProvider } from "~/components/theme-provider";
+import { ThemeProvider } from "~/components/providers/theme";
 import { Toaster } from "~/components/ui/sonner";
+import CookieToastProvider from "~/components/providers/cookie-toast";
 
 export const metadata: Metadata = {
   title: "Portboard",
@@ -29,7 +30,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <CookieToastProvider>{children}</CookieToastProvider>
           <Toaster />
         </ThemeProvider>
       </body>
