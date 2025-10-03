@@ -9,6 +9,7 @@ import { redirect, RedirectType } from "next/navigation";
 import { decrypt, encrypt } from "./jwt";
 import { OtpType } from "~/constants/client";
 import * as zod from "zod";
+import { storeToastCookie } from "./storage";
 
 export type SessionPayload = JWTPayload & {
   id: string;
@@ -86,11 +87,21 @@ export async function getOtpInfoFromCookies(type: AuthCookieType) {
   const redirectTo =
     type === AuthCookieType.Login ? "/login" : "/password_reset";
   const info = cookieStore.get(type);
+  const toastNotAllowedAction = async () => {
+    await storeToastCookie({
+      type: "error",
+      message: "You are not allowed to perform this action.",
+    })
+  }
 
-  if (!info) redirect(redirectTo, RedirectType.replace);
+  if (!info) {
+    await toastNotAllowedAction();
+    redirect(redirectTo, RedirectType.replace);
+  }
   const otpInfoPayload = await decrypt<OtpInfoPayload>(info.value);
 
   if (!otpInfoPayload) {
+    await toastNotAllowedAction();
     cookieStore.delete(AuthCookieType.Login);
     redirect(redirectTo, RedirectType.replace);
   }
