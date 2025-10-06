@@ -29,6 +29,7 @@ const config = [
       },
     },
     rules: {
+      "@typescript-eslint/no-floating-promises": "off",
       "@typescript-eslint/array-type": "off",
       "@typescript-eslint/consistent-type-definitions": "off",
       "@typescript-eslint/consistent-type-imports": [

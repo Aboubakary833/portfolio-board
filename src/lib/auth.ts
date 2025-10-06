@@ -1,10 +1,17 @@
 "use server";
 
-import bcrypt from "bcrypt";
+import { hash } from "bcrypt";
 import { cookies } from "next/headers";
 import { randomBytes, createHash } from "node:crypto";
 import { type JWTPayload } from "jose";
-import { redisStore } from "~/constants/server";
+import {
+  LOGIN_ATTEMPT_KEY_PREFIX,
+  OTP_EXPIRED_AT,
+  PASSWORD_RESET_KEY_PREFIX,
+  redisStore,
+  SESSION_COOKIE_EXPIRATION,
+  VERIFY_COOKIE_EXPIRATION,
+} from "~/constants/server";
 import { redirect, RedirectType } from "next/navigation";
 import { decrypt, encrypt } from "./jwt";
 import { OtpType } from "~/constants/client";
@@ -34,7 +41,7 @@ export enum AuthCookieType {
 }
 
 export async function createSession(id: string) {
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const expiresAt = SESSION_COOKIE_EXPIRATION;
   const session = await encrypt({ id, expiresAt });
   const cookieStore = await cookies();
 
@@ -47,7 +54,7 @@ export async function createSession(id: string) {
   });
 }
 
-export async function generateOTP (length = 6) {
+export async function generateOTP(length = 6) {
   const buffer = randomBytes(64);
   const otp = (
     Number.parseInt(createHash("sha256").update(buffer).digest("hex"), 16) %
@@ -57,27 +64,38 @@ export async function generateOTP (length = 6) {
     .slice(0, length);
 
   return otp.padStart(length, "0");
-};
+}
 
-export async function createUserOTP(email: string, type: OtpType) {
+export async function storeUserOTP(otp: string, email: string, type: OtpType) {
   const id = crypto.randomUUID();
-  const otp = await generateOTP();
-  const expiresAt = 15 * 60;
   const [hashedOTP, otpInfoToken, cookieStore] = await Promise.all([
-    bcrypt.hash(otp, 10),
+    hash(otp, 10),
     encrypt({ id, email }),
     cookies(),
   ]);
+
   const payload = { otp: hashedOTP, email };
 
   if (type === OtpType.Login) {
-    await redisStore.set(`login_attempt:${id}`, payload, { ex: expiresAt });
-    cookieStore.set(AuthCookieType.Login, otpInfoToken);
-
-    return otp;
+    await redisStore.set(`${LOGIN_ATTEMPT_KEY_PREFIX}:${id}`, payload, {
+      ex: OTP_EXPIRED_AT,
+    });
+    cookieStore.set(AuthCookieType.Login, otpInfoToken, {
+      expires: VERIFY_COOKIE_EXPIRATION,
+    });
+    return;
   }
-  cookieStore.set(AuthCookieType.PasswordReset, otpInfoToken);
-  await redisStore.set(`password_reset:${id}`, payload, { ex: expiresAt });
+  cookieStore.set(AuthCookieType.PasswordReset, otpInfoToken, {
+    expires: VERIFY_COOKIE_EXPIRATION,
+  });
+  await redisStore.set(`${PASSWORD_RESET_KEY_PREFIX}:${id}`, payload, {
+    ex: OTP_EXPIRED_AT,
+  });
+}
+
+export async function createUserOTP(email: string, type: OtpType) {
+  const otp = await generateOTP();
+  await storeUserOTP(otp, email, type);
 
   return otp;
 }
@@ -91,8 +109,8 @@ export async function getOtpInfoFromCookies(type: AuthCookieType) {
     await storeToastCookie({
       type: "error",
       message: "You are not allowed to perform this action.",
-    })
-  }
+    });
+  };
 
   if (!info) {
     await toastNotAllowedAction();
@@ -110,14 +128,19 @@ export async function getOtpInfoFromCookies(type: AuthCookieType) {
 }
 
 export async function deleteOtpCache(id: string, type: OtpType) {
-  const key = type === OtpType.Login ? `login_attempt:${id}` : `password_reset:${id}`;
+  const key =
+    type === OtpType.Login
+      ? `${LOGIN_ATTEMPT_KEY_PREFIX}:${id}`
+      : `${PASSWORD_RESET_KEY_PREFIX}:${id}`;
   await redisStore.del(key);
 }
 
-export async function getOtpValidationError(error: zod.ZodError<{otp: string}>) {
+export async function getOtpValidationError(
+  error: zod.ZodError<{ otp: string }>,
+) {
   const defaultErrorMessage = "OTP code validation failed.";
   const properties = zod.treeifyError(error).properties;
-  
+
   if (!properties?.otp) return defaultErrorMessage;
   return properties.otp.errors[0] ?? defaultErrorMessage;
 }
