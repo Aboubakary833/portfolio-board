@@ -18,9 +18,7 @@ export default function Page() {
     <Card>
       <CardHeader className="text-center">
         <CardTitle className="text-xl">New password</CardTitle>
-        <CardDescription>
-          Please, define your new password.
-        </CardDescription>
+        <CardDescription>Please, define your new password.</CardDescription>
       </CardHeader>
       <CardContent>
         <NewPasswordForm />

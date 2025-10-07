@@ -11,7 +11,6 @@ import { sendLoginOtpMail } from "~/lib/mails";
 import { LoginFormSchema } from "~/definitions/auth";
 import { OtpType } from "~/constants/client";
 
-
 type FormState =
   | {
       errors?: {

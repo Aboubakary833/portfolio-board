@@ -6,7 +6,6 @@ import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { OtpType } from "~/constants/client";
-import { ATTEMPT_KEY_PREFIX } from "~/constants/server";
 import { INVALID_REQUEST_TOAST, redisStore } from "~/constants/server";
 import { OtpFormSchema } from "~/definitions/auth";
 import {
@@ -26,10 +25,7 @@ type FormState = { message?: string } | undefined;
 let cookieStore: ReadonlyRequestCookies;
 
 async function deleteOtpCacheAndCookie(id: string) {
-  await Promise.all([
-    deleteOtpCache(id, OtpType.Login),
-    redisStore.del(`${ATTEMPT_KEY_PREFIX}:${id}`),
-  ]);
+  await deleteOtpCache(id, OtpType.Login);
   cookieStore.delete(AuthCookieType.Login);
 }
 
@@ -37,7 +33,6 @@ async function clearAllAndGoToLoginPage(otpId: string) {
   await Promise.all([
     storeToastCookie(INVALID_REQUEST_TOAST),
     deleteOtpCacheAndCookie(otpId),
-    
   ]);
 
   redirect("/login", RedirectType.replace);
@@ -84,11 +79,7 @@ export async function verifyLoginOTP(_: FormState, formData: FormData) {
     await clearAllAndGoToLoginPage(id);
   }
 
-  await Promise.all([
-    createSession(user!.id),
-    deleteOtpCacheAndCookie(id),
-  ]);
-  
+  await Promise.all([createSession(user!.id), deleteOtpCacheAndCookie(id)]);
 
   redirect("/", RedirectType.replace);
 }

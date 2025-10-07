@@ -9,9 +9,14 @@ export type OtpMailComponentProps = {
   otp: string;
   logoUrl?: string;
 };
-export type MailComponent<Props = object> = ComponentType<{logoUrl?: string} & Props>;
+export type MailComponent<Props = object> = ComponentType<
+  { logoUrl?: string } & Props
+>;
 
-async function getMailContent<Props extends object>(Component: MailComponent<Props>, props: ComponentProps<typeof Component>) {
+async function getMailContent<Props extends object>(
+  Component: MailComponent<Props>,
+  props: ComponentProps<typeof Component>,
+) {
   const html = await pretty(
     await render(
       <Component {...props} logoUrl="cid:logo@portboard.vercel.com" />,

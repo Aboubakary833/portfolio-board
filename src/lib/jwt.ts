@@ -21,7 +21,7 @@ export async function decrypt<Payload extends JWTPayload>(token = "") {
 
     return payload as Payload;
   } catch (error) {
-    if (!(error instanceof Error)) return
+    if (!(error instanceof Error)) return;
     logger.error("JWT token decryption failed", { trace: error.stack });
   }
 }

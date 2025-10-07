@@ -3,4 +3,3 @@ export enum OtpType {
   Login = "login",
   PasswordReset = "password_reset",
 }
-

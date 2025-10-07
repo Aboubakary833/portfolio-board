@@ -17,7 +17,7 @@ export default function CookieToastProvider({
 
   useEffect(() => {
     const cookieStore = window.cookieStore;
-    
+
     cookieStore
       .get(TOAST_COOKIE_NAME)
       .then((item) => {
@@ -32,8 +32,9 @@ export default function CookieToastProvider({
             message: toastPayload.message ?? "Something goes wrong.",
           });
 
-          cookieStore.delete(TOAST_COOKIE_NAME)
-          .catch(() => console.log("Error while delete toast cookie."));
+          cookieStore
+            .delete(TOAST_COOKIE_NAME)
+            .catch(() => console.log("Error while delete toast cookie."));
         } catch (error) {
           console.error("Parse error:", error);
         }

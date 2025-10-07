@@ -6,7 +6,6 @@ import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { OtpType } from "~/constants/client";
-import { ATTEMPT_KEY_PREFIX } from "~/constants/server";
 import { INVALID_REQUEST_TOAST, redisStore } from "~/constants/server";
 import { OtpFormSchema } from "~/definitions/auth";
 import {
@@ -29,21 +28,18 @@ const RESET_TOKEN_KEY_PREFIX = "reset_token";
 let cookieStore: ReadonlyRequestCookies;
 
 async function deleteOtpCacheAndCookie(id: string) {
-    await Promise.all([
-      deleteOtpCache(id, OtpType.PasswordReset),
-      redisStore.del(`${ATTEMPT_KEY_PREFIX}:${id}`),
-    ]);
-    cookieStore.delete(AuthCookieType.PasswordReset);
-  }
+  await deleteOtpCache(id, OtpType.PasswordReset);
+  cookieStore.delete(AuthCookieType.PasswordReset);
+}
 
-  async function clearAllAndGoToResetPage(cacheId: string) {
-    await Promise.all([
-      deleteOtpCacheAndCookie(cacheId),
-      storeToastCookie(INVALID_REQUEST_TOAST),
-    ]);
+async function clearAllAndGoToResetPage(cacheId: string) {
+  await Promise.all([
+    deleteOtpCacheAndCookie(cacheId),
+    storeToastCookie(INVALID_REQUEST_TOAST),
+  ]);
 
-    redirect("/password_reset", RedirectType.replace);
-  }
+  redirect("/password_reset", RedirectType.replace);
+}
 
 export async function verifyResetPasswordOTP(_: FormState, formData: FormData) {
   cookieStore = await cookies();
@@ -57,8 +53,12 @@ export async function verifyResetPasswordOTP(_: FormState, formData: FormData) {
   }
 
   const { otp } = validation.data;
-  const { id, email } = await getOtpInfoFromCookies(AuthCookieType.PasswordReset);
-  const otpCacheInfos = await redisStore.get<OtpInfos>(`${OTP_INFO_KEY_PREFIX}:${id}`);
+  const { id, email } = await getOtpInfoFromCookies(
+    AuthCookieType.PasswordReset,
+  );
+  const otpCacheInfos = await redisStore.get<OtpInfos>(
+    `${OTP_INFO_KEY_PREFIX}:${id}`,
+  );
 
   if (!otpCacheInfos) {
     return {
@@ -76,12 +76,12 @@ export async function verifyResetPasswordOTP(_: FormState, formData: FormData) {
     };
   }
   const user = await db.query.users.findFirst({
-      where: eq(users.email, email),
-      columns: {
-        id: true,
-        email: true,
-      },
-    });
+    where: eq(users.email, email),
+    columns: {
+      id: true,
+      email: true,
+    },
+  });
 
   if (!user) {
     await clearAllAndGoToResetPage(id);

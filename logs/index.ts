@@ -8,7 +8,7 @@ const formatCombination = [json(), timestamp(), prettyPrint()];
 const levels = ["info", "warn", "error", "fatal"] as const;
 
 function getFilter(level: (typeof levels)[number]) {
-  return format((log, _) => log.level === level ? log : false);
+  return format((log, _) => (log.level === level ? log : false));
 }
 
 const logTransports = levels.map((level) => {
@@ -19,10 +19,7 @@ const logTransports = levels.map((level) => {
   return new transports.File({
     level,
     filename,
-    format: combine(
-		filter(),
-		...formatCombination
-	),
+    format: combine(filter(), ...formatCombination),
   });
 });
 

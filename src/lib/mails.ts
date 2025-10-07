@@ -1,7 +1,12 @@
 import "server-only";
 import { env } from "~/env";
 import nodemailer from "nodemailer";
-import { getMailContent, LoginVerify, PasswordChanged, ResetPassword } from "~/emails";
+import {
+  getMailContent,
+  LoginVerify,
+  PasswordChanged,
+  ResetPassword,
+} from "~/emails";
 import type SMTPPool from "nodemailer/lib/smtp-pool";
 import type Mail from "nodemailer/lib/mailer";
 
