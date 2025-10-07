@@ -19,3 +19,8 @@ export const INVALID_REQUEST_TOAST: ToastProps = {
   type: "error",
   message: "Invalid request. Please retry.",
 };
+
+export const NOT_ALLOWED_ACTION = {
+  type: "error",
+  message: "You are not allowed to perform this action.",
+} as ToastProps;

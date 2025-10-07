@@ -1,3 +1,4 @@
+import logger from "logs";
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { env } from "~/env";
 
@@ -20,6 +21,7 @@ export async function decrypt<Payload extends JWTPayload>(token = "") {
 
     return payload as Payload;
   } catch (error) {
-    console.log("JWT token decryption failed:", error);
+    if (!(error instanceof Error)) return
+    logger.error("JWT token decryption failed", { trace: error.stack });
   }
 }

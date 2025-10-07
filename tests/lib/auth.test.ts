@@ -1,18 +1,16 @@
 import * as bcrypt from "bcrypt";
 import * as jwtLib from "~/lib/jwt";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, test, vi } from "vitest";
 import { OtpType } from "~/constants/client";
-import { AuthCookieType, generateOTP, storeUserOTP } from "~/lib/auth";
-import { LOGIN_ATTEMPT_KEY_PREFIX, OTP_EXPIRED_AT, PASSWORD_RESET_KEY_PREFIX, redisStore, VERIFY_COOKIE_EXPIRATION } from "~/constants/server";
+import { AuthCookieType, createSession, generateOTP, getOtpInfoFromCookies, storeUserOTP } from "~/lib/auth";
+import { LOGIN_ATTEMPT_KEY_PREFIX, NOT_ALLOWED_ACTION, OTP_EXPIRED_AT, PASSWORD_RESET_KEY_PREFIX, redisStore, SESSION_COOKIE_EXPIRATION, VERIFY_COOKIE_EXPIRATION } from "~/constants/server";
+import * as storage from "~/lib/storage";
 import { cookieStore } from "tests/mocks/next";
 import { cookies } from "next/headers";
+import { redirect, RedirectType } from "next/navigation";
 
 
-const UUID = crypto.randomUUID();
-const token = "w3iwBVL5Sr3DyL6Bj4K5TkccbHjUVsBnPzrt271voHU=";
-const hashValue = "d41d8cd98f00b204e9800998ecf8427e";
-
-describe("generateOTP tests", function() {
+describe("generateOTP tests", () => {
 	
 	it("should generate numerical string value", async () => {
 		const otp = await generateOTP();
@@ -30,7 +28,11 @@ describe("generateOTP tests", function() {
 	})
 });
 
-describe("storeUserOTP tests", function() {
+describe("storeUserOTP tests", () => {
+
+	const UUID = crypto.randomUUID();
+	const token = "778b9048000c6110fec6672e6d2486394959181a";
+	const hashValue = "d41d8cd98f00b204e9800998ecf8427e";
 
 	vi.spyOn(crypto, "randomUUID").mockReturnValue(UUID);
 	vi.spyOn(jwtLib, "encrypt").mockResolvedValue(token);
@@ -84,7 +86,64 @@ describe("storeUserOTP tests", function() {
 			{ expires: VERIFY_COOKIE_EXPIRATION }
 		);
 		
-		
 	});
 
+});
+
+test("createSession should store user session cookie", async () => {
+	const id = crypto.randomUUID();
+	const expiresAt = SESSION_COOKIE_EXPIRATION;
+	const sessionToken = "b1fae460729f496c2d6f3f77ec24733302c6519b";
+
+	vi.spyOn(jwtLib, "encrypt").mockResolvedValue(sessionToken);
+	
+	await createSession(id);
+
+	expect(jwtLib.encrypt).toHaveBeenCalledWith({ id, expiresAt });
+	expect(cookies).toHaveResolved();
+	expect(cookieStore.set).toHaveBeenCalledWith("user_session", sessionToken, {
+		httpOnly: true,
+		secure: true,
+		expires: expiresAt,
+		sameSite: "strict",
+		path: "/",
+	})
+});
+
+describe("getOtpInfoFromCookies tests", () => {
+
+	vi.spyOn(storage, "storeToastCookie");
+
+	it("should redirect if cookie is not found", async () => {
+		const type = AuthCookieType.Login;
+
+		vi.spyOn(cookieStore, "get").mockReturnValue(undefined);
+
+		await expect(async() => {
+			await getOtpInfoFromCookies(type);
+			expect(cookies).toHaveResolved();
+			expect(cookieStore.get).toHaveBeenCalledWith(type);
+			expect(storage.storeToastCookie).toHaveBeenCalledWith(NOT_ALLOWED_ACTION)
+			expect(redirect).toHaveBeenCalledWith("/login", RedirectType.replace)
+		}).rejects.toThrowError("NEXT_REDIRECT");
+		
+	})
+
+	it("should redirect if cookie decryption failed", async () => {
+		const type = AuthCookieType.PasswordReset;
+		const otpInfoToken = "778b9048000c6110fec6672e6d2486394959181a";
+		
+		vi.spyOn(cookieStore, "get").mockReturnValue(otpInfoToken);
+		vi.spyOn(jwtLib, "decrypt").mockResolvedValue(undefined);
+
+		await expect(async() => {
+			await getOtpInfoFromCookies(type);
+			expect(cookies).toHaveResolved();
+			expect(jwtLib.decrypt).toHaveBeenCalledWith(otpInfoToken);
+			expect(jwtLib.decrypt).toHaveResolved()
+			expect(storage.storeToastCookie).toHaveBeenCalledWith(NOT_ALLOWED_ACTION)
+			expect(redirect).toHaveBeenCalledWith("/password_reset", RedirectType.replace)
+			
+		}).rejects.toThrowError("NEXT_REDIRECT");
+	})
 });

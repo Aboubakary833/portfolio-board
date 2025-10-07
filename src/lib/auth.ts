@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 
 import { hash } from "bcrypt";
 import { cookies } from "next/headers";
@@ -6,6 +6,7 @@ import { randomBytes, createHash } from "node:crypto";
 import { type JWTPayload } from "jose";
 import {
   LOGIN_ATTEMPT_KEY_PREFIX,
+  NOT_ALLOWED_ACTION,
   OTP_EXPIRED_AT,
   PASSWORD_RESET_KEY_PREFIX,
   redisStore,
@@ -38,20 +39,6 @@ export type OtpInfos = {
 export enum AuthCookieType {
   Login = "LOGIN_ATTEMPT",
   PasswordReset = "PASSWORD_RESET_REQUEST",
-}
-
-export async function createSession(id: string) {
-  const expiresAt = SESSION_COOKIE_EXPIRATION;
-  const session = await encrypt({ id, expiresAt });
-  const cookieStore = await cookies();
-
-  cookieStore.set("user_session", session, {
-    httpOnly: true,
-    secure: true,
-    expires: expiresAt,
-    sameSite: "strict",
-    path: "/",
-  });
 }
 
 export async function generateOTP(length = 6) {
@@ -100,17 +87,28 @@ export async function createUserOTP(email: string, type: OtpType) {
   return otp;
 }
 
+export async function createSession(id: string) {
+  const expiresAt = SESSION_COOKIE_EXPIRATION;
+  const session = await encrypt({ id, expiresAt });
+  const cookieStore = await cookies();
+
+  cookieStore.set("user_session", session, {
+    httpOnly: true,
+    secure: true,
+    expires: expiresAt,
+    sameSite: "strict",
+    path: "/",
+  });
+}
+
 export async function getOtpInfoFromCookies(type: AuthCookieType) {
   const cookieStore = await cookies();
   const redirectTo =
     type === AuthCookieType.Login ? "/login" : "/password_reset";
-  const info = cookieStore.get(type);
   const toastNotAllowedAction = async () => {
-    await storeToastCookie({
-      type: "error",
-      message: "You are not allowed to perform this action.",
-    });
+    await storeToastCookie(NOT_ALLOWED_ACTION);
   };
+  const info = cookieStore.get(type);
 
   if (!info) {
     await toastNotAllowedAction();
@@ -120,7 +118,7 @@ export async function getOtpInfoFromCookies(type: AuthCookieType) {
 
   if (!otpInfoPayload) {
     await toastNotAllowedAction();
-    cookieStore.delete(AuthCookieType.Login);
+    cookieStore.delete(type);
     redirect(redirectTo, RedirectType.replace);
   }
 
