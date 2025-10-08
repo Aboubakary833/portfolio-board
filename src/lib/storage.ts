@@ -7,11 +7,11 @@ import { TOAST_COOKIE_NAME } from "~/constants/client";
 /**
  *
  * @param args The toast object
- * @param expiresAt expiration time(in seconds)
+ * @param expiresAt expiration date
  */
-export async function storeToastCookie(args: ToastProps, expiresAt = 3 * 60) {
+export async function storeToastCookie(args: ToastProps, expiresAt = new Date(Date.now() + 3 * 60 * 1000)) {
   const cookieStore = await cookies();
   cookieStore.set(TOAST_COOKIE_NAME, JSON.stringify(args), {
-    expires: new Date(Date.now() + expiresAt * 1000),
+    expires: expiresAt,
   });
 }

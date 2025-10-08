@@ -7,11 +7,9 @@ import { storeToastCookie } from "~/lib/storage";
 
 test("storeToastCookie should serialize and store toast props in cookie", async () => {
   vi.spyOn(cookieStore, "set");
+  const expiresAtDate = new Date(Date.now() + 120 * 1000);
 
-  const expiresAt = 120;
-  const expiresAtDate = new Date(Date.now() + expiresAt * 1000);
-
-  await storeToastCookie(INVALID_REQUEST_TOAST, expiresAt);
+  await storeToastCookie(INVALID_REQUEST_TOAST, expiresAtDate);
 
   expect(cookies).toHaveResolved();
   expect(cookieStore.set).toHaveBeenCalledWith(

@@ -21,7 +21,7 @@ const attachments: Mail.Attachment[] = [
   {
     filename: "logo.svg",
     path: "https://5owtk4h78x.ufs.sh/f/P60Ao1NuIEM95eEfgciqKb74vhIRZuWonTSx6y80dXgerMzA",
-    cid: "logo@portboard.vercel.com", // If you modify this, don't forget to do the same in the getOtpMailContent function
+    cid: "logo@portboard.vercel.com", // If you modify this, don't forget to do the same in the getMailContent function
   },
 ];
 

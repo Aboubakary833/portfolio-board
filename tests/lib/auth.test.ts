@@ -1,15 +1,9 @@
 import * as bcrypt from "bcrypt";
-import * as jwtLib from "~/lib/jwt";
+import { cookies } from "next/headers";
+import { redirect, RedirectType } from "next/navigation";
+import { cookieStore } from "tests/mocks/next";
 import { beforeEach, describe, expect, it, test, vi } from "vitest";
 import { OtpType } from "~/constants/client";
-import {
-  AuthCookieType,
-  createSession,
-  deleteOtpCache,
-  generateOTP,
-  getOtpInfoFromCookies,
-  storeUserOTP,
-} from "~/lib/auth";
 import {
   LOGIN_ATTEMPT_KEY_PREFIX,
   NOT_ALLOWED_ACTION,
@@ -19,23 +13,29 @@ import {
   SESSION_COOKIE_EXPIRATION,
   VERIFY_COOKIE_EXPIRATION,
 } from "~/constants/server";
+import {
+  AuthCookieType,
+  createSession,
+  deleteOtpCache,
+  generateOTP,
+  getOtpInfoFromCookies,
+  storeUserOTP,
+} from "~/lib/auth";
+import * as jwtLib from "~/lib/jwt";
 import * as storage from "~/lib/storage";
-import { cookieStore } from "tests/mocks/next";
-import { cookies } from "next/headers";
-import { redirect, RedirectType } from "next/navigation";
 
 describe("generateOTP tests", () => {
-  it("should generate numerical string value", async () => {
+  it("generate numerical string value", async () => {
     const otp = await generateOTP();
     expect(Number.isNaN(Number(otp))).toBe(false);
   });
 
-  it("should generate 6 digits code by default", async () => {
+  it("generate 6 digits code by default", async () => {
     const otp = await generateOTP();
     expect(otp.length).toBe(6);
   });
 
-  it("should generate 10 digits code", async () => {
+  it("generate 10 digits code", async () => {
     const otp = await generateOTP(10);
     expect(otp.length).toBe(10);
   });
@@ -57,7 +57,7 @@ describe("storeUserOTP tests", () => {
     vi.clearAllMocks();
   });
 
-  it("should store login OTP in redis and set login cookie", async () => {
+  it("stores login OTP in redis and set login cookie", async () => {
     const otp = "962174";
     const email = "johndoe@gmail.com";
 
@@ -76,7 +76,7 @@ describe("storeUserOTP tests", () => {
     });
   });
 
-  it("should store password reset OTP in redis and set login cookie", async () => {
+  it("stores password reset OTP in redis and set login cookie", async () => {
     const otp = "431283";
     const email = "jeannettedoe@gmail.com";
 
@@ -121,7 +121,7 @@ test("createSession should store user session cookie", async () => {
 describe("getOtpInfoFromCookies tests", () => {
   vi.spyOn(storage, "storeToastCookie");
 
-  it("should redirect if cookie is not found", async () => {
+  it("redirect if cookie is not found", async () => {
     const type = AuthCookieType.Login;
 
     vi.spyOn(cookieStore, "get").mockReturnValue(undefined);
@@ -135,7 +135,7 @@ describe("getOtpInfoFromCookies tests", () => {
     }).rejects.toThrowError("NEXT_REDIRECT");
   });
 
-  it("should redirect if cookie decryption failed", async () => {
+  it("redirect if cookie decryption failed", async () => {
     const type = AuthCookieType.PasswordReset;
     const token = "778b9048000c6110fec6672e6d2486394959181a";
 
@@ -156,7 +156,7 @@ describe("getOtpInfoFromCookies tests", () => {
     }).rejects.toThrowError("NEXT_REDIRECT");
   });
 
-  it("should return otp infos", async () => {
+  it("returns otp infos", async () => {
     const payload = {
       id: crypto.randomUUID(),
       email: "johndoe@gmail.com",
@@ -180,7 +180,7 @@ describe("getOtpInfoFromCookies tests", () => {
 describe("deleteOtpCache tests", () => {
   vi.spyOn(redisStore, "del");
 
-  it("should delete login related cache", async () => {
+  it("delete login related cache", async () => {
     const id = crypto.randomUUID();
     const type = OtpType.Login;
 
@@ -192,7 +192,7 @@ describe("deleteOtpCache tests", () => {
     expect(redisStore.del).toHaveResolved();
   });
 
-  it("should delete password reset related cache", async () => {
+  it("delete password reset related cache", async () => {
     const id = crypto.randomUUID();
     const type = OtpType.PasswordReset;
 
