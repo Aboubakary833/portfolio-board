@@ -8,7 +8,7 @@ import {
   expirations,
   keysPrefixes,
   notAllowedAction,
-  OTP_EXPIRED_AT,
+  otpExpiredAt,
   redisStore,
 } from "~/constants/server";
 import {
@@ -63,7 +63,7 @@ describe("storeUserOTP tests", () => {
     expect(redisStore.set).toHaveBeenCalledWith(
       `${keysPrefixes.loginAttempt}:${UUID}`,
       { otp: hashValue, email },
-      { ex: OTP_EXPIRED_AT },
+      { ex: otpExpiredAt },
     );
     expect(cookieStore.set).toHaveBeenCalledWith(AuthCookieType.Login, token, {
       expires: expirations.verifyCookie,
@@ -82,7 +82,7 @@ describe("storeUserOTP tests", () => {
     expect(redisStore.set).toHaveBeenCalledWith(
       `${keysPrefixes.passwordReset}:${UUID}`,
       { otp: hashValue, email },
-      { ex: OTP_EXPIRED_AT },
+      { ex: otpExpiredAt },
     );
     expect(cookieStore.set).toHaveBeenCalledWith(
       AuthCookieType.PasswordReset,

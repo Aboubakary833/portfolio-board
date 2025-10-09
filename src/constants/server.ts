@@ -20,7 +20,7 @@ export const expirations = {
   ), // 7days
 }
 
-export const OTP_EXPIRED_AT = 15 * 60;
+export const otpExpiredAt = 15 * 60;
 
 export const invalidRequestToast: ToastProps = {
   type: "error",

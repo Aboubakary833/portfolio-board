@@ -8,7 +8,7 @@ import {
   expirations,
   keysPrefixes,
   notAllowedAction,
-  OTP_EXPIRED_AT,
+  otpExpiredAt,
   redisStore,
 } from "~/constants/server";
 import { redirect, RedirectType } from "next/navigation";
@@ -63,7 +63,7 @@ export async function storeUserOTP(otp: string, email: string, type: OtpType) {
 
   if (type === OtpType.Login) {
     await redisStore.set(`${keysPrefixes.loginAttempt}:${id}`, payload, {
-      ex: OTP_EXPIRED_AT,
+      ex: otpExpiredAt,
     });
     cookieStore.set(AuthCookieType.Login, otpInfoToken, {
       expires: expirations.verifyCookie,
@@ -74,7 +74,7 @@ export async function storeUserOTP(otp: string, email: string, type: OtpType) {
     expires: expirations.verifyCookie,
   });
   await redisStore.set(`${keysPrefixes.passwordReset}:${id}`, payload, {
-    ex: OTP_EXPIRED_AT,
+    ex: otpExpiredAt,
   });
 }
 
