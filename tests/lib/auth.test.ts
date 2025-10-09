@@ -2,7 +2,7 @@ import * as bcrypt from "bcrypt";
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { cookieStore } from "tests/mocks/next";
-import { beforeEach, describe, expect, it, test, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, test, vi } from "vitest";
 import { OtpType } from "~/constants/client";
 import {
   LOGIN_ATTEMPT_KEY_PREFIX,
@@ -46,16 +46,12 @@ describe("storeUserOTP tests", () => {
   const token = "778b9048000c6110fec6672e6d2486394959181a";
   const hashValue = "d41d8cd98f00b204e9800998ecf8427e";
 
-  vi.spyOn(crypto, "randomUUID").mockReturnValue(UUID);
-  vi.spyOn(jwtLib, "encrypt").mockResolvedValue(token);
-  vi.spyOn(redisStore, "set");
-
   vi.mock("bcrypt", { spy: true });
   vi.mocked(bcrypt.hash).mockImplementation(() => hashValue);
 
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+  vi.spyOn(crypto, "randomUUID").mockReturnValue(UUID);
+  vi.spyOn(jwtLib, "encrypt").mockResolvedValue(token);
+  vi.spyOn(redisStore, "set");
 
   it("stores login OTP in redis and set login cookie", async () => {
     const otp = "962174";
@@ -103,7 +99,10 @@ test("createSession should store user session cookie", async () => {
   const expiresAt = SESSION_COOKIE_EXPIRATION;
   const sessionToken = "b1fae460729f496c2d6f3f77ec24733302c6519b";
 
-  vi.spyOn(jwtLib, "encrypt").mockResolvedValue(sessionToken);
+  const spy = vi.spyOn(jwtLib, "encrypt");
+  spy.mockResolvedValue(sessionToken);
+
+  afterAll(() => spy.mockRestore())
 
   await createSession(id);
 
@@ -120,6 +119,10 @@ test("createSession should store user session cookie", async () => {
 
 describe("getOtpInfoFromCookies tests", () => {
   vi.spyOn(storage, "storeToastCookie");
+  
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
 
   it("redirect if cookie is not found", async () => {
     const type = AuthCookieType.Login;
@@ -179,6 +182,10 @@ describe("getOtpInfoFromCookies tests", () => {
 
 describe("deleteOtpCache tests", () => {
   vi.spyOn(redisStore, "del");
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  })
 
   it("delete login related cache", async () => {
     const id = crypto.randomUUID();
