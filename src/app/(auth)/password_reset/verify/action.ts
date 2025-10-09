@@ -6,7 +6,7 @@ import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { OtpType } from "~/constants/client";
-import { INVALID_REQUEST_TOAST, redisStore } from "~/constants/server";
+import { invalidRequestToast, redisStore } from "~/constants/server";
 import { OtpFormSchema } from "~/definitions/auth";
 import {
   AuthCookieType,
@@ -35,7 +35,7 @@ async function deleteOtpCacheAndCookie(id: string) {
 async function clearAllAndGoToResetPage(cacheId: string) {
   await Promise.all([
     deleteOtpCacheAndCookie(cacheId),
-    storeToastCookie(INVALID_REQUEST_TOAST),
+    storeToastCookie(invalidRequestToast),
   ]);
 
   redirect("/password_reset", RedirectType.replace);

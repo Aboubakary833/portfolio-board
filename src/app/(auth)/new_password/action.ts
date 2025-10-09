@@ -2,7 +2,7 @@
 
 import * as zod from "zod";
 import { redirect, RedirectType } from "next/navigation";
-import { INVALID_REQUEST_TOAST, redisStore } from "~/constants/server";
+import { invalidRequestToast, redisStore } from "~/constants/server";
 import { NewPasswordFormSchema } from "~/definitions/auth";
 import { decrypt } from "~/lib/jwt";
 import { db } from "~/server/db";
@@ -24,7 +24,7 @@ type FormState =
     }
   | undefined;
 
-const SUCCESS_UPDATE_TOAST = {
+const successUpdateToast = {
   type: "success",
   message:
     "Your password has been change. You can login using the new password now.",
@@ -41,7 +41,7 @@ export async function updateUserPassword(_: FormState, formData: FormData) {
   }
   const { token, password } = validation.data;
   if (!token) {
-    await storeToastCookie(INVALID_REQUEST_TOAST);
+    await storeToastCookie(invalidRequestToast);
     redirect("/password_reset", RedirectType.replace);
   }
 
@@ -76,7 +76,7 @@ export async function updateUserPassword(_: FormState, formData: FormData) {
       .set({ password: hashedPassword })
       .where(eq(users.email, payload.email)),
     sendPasswordChangedMail(payload.email),
-    storeToastCookie(SUCCESS_UPDATE_TOAST),
+    storeToastCookie(successUpdateToast),
   ]);
 
   redirect("/login", RedirectType.replace);

@@ -5,13 +5,11 @@ import { cookies } from "next/headers";
 import { randomBytes, createHash } from "node:crypto";
 import { type JWTPayload } from "jose";
 import {
-  LOGIN_ATTEMPT_KEY_PREFIX,
-  NOT_ALLOWED_ACTION,
+  expirations,
+  keysPrefixes,
+  notAllowedAction,
   OTP_EXPIRED_AT,
-  PASSWORD_RESET_KEY_PREFIX,
   redisStore,
-  SESSION_COOKIE_EXPIRATION,
-  VERIFY_COOKIE_EXPIRATION,
 } from "~/constants/server";
 import { redirect, RedirectType } from "next/navigation";
 import { decrypt, encrypt } from "./jwt";
@@ -64,18 +62,18 @@ export async function storeUserOTP(otp: string, email: string, type: OtpType) {
   const payload = { otp: hashedOTP, email };
 
   if (type === OtpType.Login) {
-    await redisStore.set(`${LOGIN_ATTEMPT_KEY_PREFIX}:${id}`, payload, {
+    await redisStore.set(`${keysPrefixes.loginAttempt}:${id}`, payload, {
       ex: OTP_EXPIRED_AT,
     });
     cookieStore.set(AuthCookieType.Login, otpInfoToken, {
-      expires: VERIFY_COOKIE_EXPIRATION,
+      expires: expirations.verifyCookie,
     });
     return;
   }
   cookieStore.set(AuthCookieType.PasswordReset, otpInfoToken, {
-    expires: VERIFY_COOKIE_EXPIRATION,
+    expires: expirations.verifyCookie,
   });
-  await redisStore.set(`${PASSWORD_RESET_KEY_PREFIX}:${id}`, payload, {
+  await redisStore.set(`${keysPrefixes.passwordReset}:${id}`, payload, {
     ex: OTP_EXPIRED_AT,
   });
 }
@@ -88,7 +86,7 @@ export async function createUserOTP(email: string, type: OtpType) {
 }
 
 export async function createSession(id: string) {
-  const expiresAt = SESSION_COOKIE_EXPIRATION;
+  const expiresAt = expirations.sessionCookie;
   const session = await encrypt({ id, expiresAt });
   const cookieStore = await cookies();
 
@@ -106,7 +104,7 @@ export async function getOtpInfoFromCookies(type: AuthCookieType) {
   const redirectTo =
     type === AuthCookieType.Login ? "/login" : "/password_reset";
   const toastNotAllowedAction = async () => {
-    await storeToastCookie(NOT_ALLOWED_ACTION);
+    await storeToastCookie(notAllowedAction);
   };
   const info = cookieStore.get(type);
 
@@ -128,8 +126,8 @@ export async function getOtpInfoFromCookies(type: AuthCookieType) {
 export async function deleteOtpCache(id: string, type: OtpType) {
   const key =
     type === OtpType.Login
-      ? `${LOGIN_ATTEMPT_KEY_PREFIX}:${id}`
-      : `${PASSWORD_RESET_KEY_PREFIX}:${id}`;
+      ? `${keysPrefixes.loginAttempt}:${id}`
+      : `${keysPrefixes.passwordReset}:${id}`;
   await redisStore.del(key);
 }
 

@@ -5,13 +5,11 @@ import { cookieStore } from "tests/mocks/next";
 import { afterAll, beforeEach, describe, expect, it, test, vi } from "vitest";
 import { OtpType } from "~/constants/client";
 import {
-  LOGIN_ATTEMPT_KEY_PREFIX,
-  NOT_ALLOWED_ACTION,
+  expirations,
+  keysPrefixes,
+  notAllowedAction,
   OTP_EXPIRED_AT,
-  PASSWORD_RESET_KEY_PREFIX,
   redisStore,
-  SESSION_COOKIE_EXPIRATION,
-  VERIFY_COOKIE_EXPIRATION,
 } from "~/constants/server";
 import {
   AuthCookieType,
@@ -63,12 +61,12 @@ describe("storeUserOTP tests", () => {
     expect(jwtLib.encrypt).toHaveBeenCalledWith({ id: UUID, email });
     expect(cookies).toHaveResolved();
     expect(redisStore.set).toHaveBeenCalledWith(
-      `${LOGIN_ATTEMPT_KEY_PREFIX}:${UUID}`,
+      `${keysPrefixes.loginAttempt}:${UUID}`,
       { otp: hashValue, email },
       { ex: OTP_EXPIRED_AT },
     );
     expect(cookieStore.set).toHaveBeenCalledWith(AuthCookieType.Login, token, {
-      expires: VERIFY_COOKIE_EXPIRATION,
+      expires: expirations.verifyCookie,
     });
   });
 
@@ -82,21 +80,21 @@ describe("storeUserOTP tests", () => {
     expect(jwtLib.encrypt).toHaveBeenCalledWith({ id: UUID, email });
     expect(cookies).toHaveResolved();
     expect(redisStore.set).toHaveBeenCalledWith(
-      `${PASSWORD_RESET_KEY_PREFIX}:${UUID}`,
+      `${keysPrefixes.passwordReset}:${UUID}`,
       { otp: hashValue, email },
       { ex: OTP_EXPIRED_AT },
     );
     expect(cookieStore.set).toHaveBeenCalledWith(
       AuthCookieType.PasswordReset,
       token,
-      { expires: VERIFY_COOKIE_EXPIRATION },
+      { expires: expirations.verifyCookie },
     );
   });
 });
 
 test("createSession should store user session cookie", async () => {
   const id = crypto.randomUUID();
-  const expiresAt = SESSION_COOKIE_EXPIRATION;
+  const expiresAt = expirations.sessionCookie;
   const sessionToken = "b1fae460729f496c2d6f3f77ec24733302c6519b";
 
   const spy = vi.spyOn(jwtLib, "encrypt");
@@ -133,7 +131,7 @@ describe("getOtpInfoFromCookies tests", () => {
       await getOtpInfoFromCookies(type);
       expect(cookies).toHaveResolved();
       expect(cookieStore.get).toHaveBeenCalledWith(type);
-      expect(storage.storeToastCookie).toHaveBeenCalledWith(NOT_ALLOWED_ACTION);
+      expect(storage.storeToastCookie).toHaveBeenCalledWith(notAllowedAction);
       expect(redirect).toHaveBeenCalledWith("/login", RedirectType.replace);
     }).rejects.toThrowError("NEXT_REDIRECT");
   });
@@ -151,7 +149,7 @@ describe("getOtpInfoFromCookies tests", () => {
       expect(cookieStore.get).toHaveBeenCalledWith(type);
       expect(jwtLib.decrypt).toHaveBeenCalledWith(token);
       expect(jwtLib.decrypt).toHaveResolved();
-      expect(storage.storeToastCookie).toHaveBeenCalledWith(NOT_ALLOWED_ACTION);
+      expect(storage.storeToastCookie).toHaveBeenCalledWith(notAllowedAction);
       expect(redirect).toHaveBeenCalledWith(
         "/password_reset",
         RedirectType.replace,
@@ -194,7 +192,7 @@ describe("deleteOtpCache tests", () => {
     await deleteOtpCache(id, type);
 
     expect(redisStore.del).toHaveBeenCalledWith(
-      `${LOGIN_ATTEMPT_KEY_PREFIX}:${id}`,
+      `${keysPrefixes.loginAttempt}:${id}`,
     );
     expect(redisStore.del).toHaveResolved();
   });
@@ -206,7 +204,7 @@ describe("deleteOtpCache tests", () => {
     await deleteOtpCache(id, type);
 
     expect(redisStore.del).toHaveBeenCalledWith(
-      `${PASSWORD_RESET_KEY_PREFIX}:${id}`,
+      `${keysPrefixes.passwordReset}:${id}`,
     );
     expect(redisStore.del).toHaveResolved();
   });

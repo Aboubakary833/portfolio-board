@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useEffect, type ReactNode } from "react";
-import { TOAST_COOKIE_NAME } from "~/constants/client";
+import { toastCookieName } from "~/constants/client";
 import { toast, type ToastProps } from "../toast";
 
 const CookieToastContext = createContext(undefined);
@@ -19,7 +19,7 @@ export default function CookieToastProvider({
     const cookieStore = window.cookieStore;
 
     cookieStore
-      .get(TOAST_COOKIE_NAME)
+      .get(toastCookieName)
       .then((item) => {
         let value = item?.value;
         if (value === undefined) return;
@@ -33,7 +33,7 @@ export default function CookieToastProvider({
           });
 
           cookieStore
-            .delete(TOAST_COOKIE_NAME)
+            .delete(toastCookieName)
             .catch(() => console.log("Error while delete toast cookie."));
         } catch (error) {
           console.error("Parse error:", error);

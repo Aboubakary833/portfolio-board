@@ -7,21 +7,27 @@ export const redisStore = new Redis({
   token: env.UPSTASH_REDIS_TOKEN,
 });
 
-export const LOGIN_ATTEMPT_KEY_PREFIX = "login_attempt";
-export const PASSWORD_RESET_KEY_PREFIX = "password_reset";
-export const RESEND_ATTEMPT_KEY_PREFIX = "resend_otp_attempt";
-export const SESSION_COOKIE_EXPIRATION = new Date(
-  Date.now() + 7 * 24 * 60 * 60 * 1000,
-); // 7days
-export const VERIFY_COOKIE_EXPIRATION = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+export const keysPrefixes = {
+  loginAttempt: "login_attempt",
+  passwordReset: "password_reset",
+  resendAttempt: "resend_otp_attempt",
+}
+
+export const expirations = {
+  verifyCookie: new Date(Date.now() + 60 * 60 * 1000),
+  sessionCookie: new Date(
+    Date.now() + 7 * 24 * 60 * 60 * 1000,
+  ), // 7days
+}
+
 export const OTP_EXPIRED_AT = 15 * 60;
 
-export const INVALID_REQUEST_TOAST: ToastProps = {
+export const invalidRequestToast: ToastProps = {
   type: "error",
   message: "Invalid request. Please retry.",
 };
 
-export const NOT_ALLOWED_ACTION = {
+export const notAllowedAction = {
   type: "error",
   message: "You are not allowed to perform this action.",
 } as ToastProps;

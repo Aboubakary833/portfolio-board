@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import LoginForm from "~/app/(auth)/login/form";
 import Page from "~/app/(auth)/login/page";
 import * as react from "react";
@@ -96,11 +96,10 @@ describe("Login Form", () => {
 
 	it("submit login formdata when submit button is pressed", () => {
 		const loginAction = vi.fn();
-		const pending = false;
 		const email = "example@gmail.com";
 		const password = "user-password";
 
-		vi.spyOn(react, "useActionState").mockReturnValue([undefined, loginAction, pending])
+		vi.spyOn(react, "useActionState").mockReturnValue([undefined, loginAction, false])
 
 		const { container } = render(<LoginForm />)
 
@@ -121,4 +120,5 @@ describe("Login Form", () => {
 	})
 
 });
+
 
