@@ -9,8 +9,8 @@ export const LoginFormSchema = zod.object({
 export const OtpFormSchema = zod.object({
   otp: zod
     .string()
-    .length(6, { error: "OTP must be 6 digits long" })
-    .regex(/^\d+$/, { error: "OTP must contain only digits" }),
+    .length(6, { error: "OTP must be 6 digits long." })
+    .regex(/^\d+$/, { error: "OTP must contain only digits." }),
 });
 
 export const ResetFormSchema = zod.object({

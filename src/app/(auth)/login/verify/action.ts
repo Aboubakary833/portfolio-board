@@ -6,7 +6,7 @@ import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { OtpType } from "~/constants/client";
-import { invalidRequestToast, redisStore } from "~/constants/server";
+import { invalidRequestToast, keysPrefixes, redisStore } from "~/constants/server";
 import { OtpFormSchema } from "~/definitions/auth";
 import {
   AuthCookieType,
@@ -50,7 +50,7 @@ export async function verifyLoginOTP(_: FormState, formData: FormData) {
   }
   const { otp } = validation.data;
   const { id, email } = await getOtpInfoFromCookies(AuthCookieType.Login);
-  const otpInfos = await redisStore.get<OtpInfos>(`login_attempt:${id}`);
+  const otpInfos = await redisStore.get<OtpInfos>(`${keysPrefixes.loginAttempt}:${id}`);
 
   if (!otpInfos) {
     return {

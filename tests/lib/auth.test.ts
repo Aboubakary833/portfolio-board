@@ -129,11 +129,12 @@ describe("getOtpInfoFromCookies tests", () => {
 
     await expect(async () => {
       await getOtpInfoFromCookies(type);
+      
       expect(cookies).toHaveResolved();
       expect(cookieStore.get).toHaveBeenCalledWith(type);
       expect(storage.storeToastCookie).toHaveBeenCalledWith(notAllowedAction);
-      expect(redirect).toHaveBeenCalledWith("/login", RedirectType.replace);
     }).rejects.toThrowError("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/login", RedirectType.replace);
   });
 
   it("redirect if cookie decryption failed", async () => {
@@ -150,11 +151,11 @@ describe("getOtpInfoFromCookies tests", () => {
       expect(jwtLib.decrypt).toHaveBeenCalledWith(token);
       expect(jwtLib.decrypt).toHaveResolved();
       expect(storage.storeToastCookie).toHaveBeenCalledWith(notAllowedAction);
-      expect(redirect).toHaveBeenCalledWith(
+    }).rejects.toThrowError("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith(
         "/password_reset",
         RedirectType.replace,
-      );
-    }).rejects.toThrowError("NEXT_REDIRECT");
+    );
   });
 
   it("returns otp infos", async () => {
