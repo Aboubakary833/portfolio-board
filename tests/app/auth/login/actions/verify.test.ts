@@ -87,7 +87,7 @@ test("action clear and redirect to login when emails mismatch", async () => {
 		expect(redisStore.get).toHaveBeenCalledWith(`${keysPrefixes.loginAttempt}:${id}`)
 		expect(redisStore.get).toHaveResolvedWith(otpInfo);
 		expect(deleteOtpCacheSpy).toHaveBeenCalledWith(id, OtpType.Login)
-		expect(cookieStore.delete).toHaveBeenCalledWith(authLib.AuthCookieType.PasswordReset)
+		expect(cookieStore.delete).toHaveBeenCalledWith(authLib.AuthCookieType.Login)
 		
 	}).rejects.toThrowError("NEXT_REDIRECT");
 	expect(redirect).toHaveBeenCalledWith("/login", RedirectType.replace)

@@ -131,7 +131,7 @@ export async function deleteOtpCache(id: string, type: OtpType) {
   await redisStore.del(key);
 }
 
-export async function getOtpValidationError(
+export function getOtpValidationError(
   error: zod.ZodError<{ otp: string }>,
 ) {
   const defaultErrorMessage = "OTP code validation failed.";

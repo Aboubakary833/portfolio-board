@@ -45,7 +45,7 @@ export async function verifyLoginOTP(_: FormState, formData: FormData) {
   cookieStore = await cookies();
 
   if (!validation.success) {
-    const message = await getOtpValidationError(validation.error);
+    const message = getOtpValidationError(validation.error);
     return { message };
   }
   const { otp } = validation.data;

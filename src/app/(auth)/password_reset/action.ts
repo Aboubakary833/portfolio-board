@@ -8,17 +8,25 @@ import { createUserOTP } from "~/lib/auth";
 import { sendPasswordResetOtpMail } from "~/lib/mails";
 import { db } from "~/server/db";
 import { users } from "~/server/db/schema";
+import * as zod from "zod";
 
 type FormState = { message: string } | undefined;
+
+function getValidationErrorMessage(error: zod.ZodError<{ email: string }>) {
+  const defaultErrorMessage = "There is an issue with the provided email.";
+    const properties = zod.treeifyError(error).properties;
+  
+    if (!properties?.email) return defaultErrorMessage;
+    return properties.email.errors[0] ?? defaultErrorMessage;
+}
 
 export async function sendResetRequestOTP(_: FormState, formData: FormData) {
   const validation = ResetFormSchema.safeParse({
     email: formData.get("email"),
   });
   if (!validation.success) {
-    return {
-      message: validation.error.message,
-    };
+    const message = getValidationErrorMessage(validation.error);
+    return { message };
   }
 
   const { email } = validation.data;

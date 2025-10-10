@@ -5,6 +5,11 @@ import "./mocks";
 
 vi.mock("server-only", () => ({}));
 
+vi.mock("~/lib/mails", () => ({
+  sendPasswordResetOtpMail: vi.fn().mockResolvedValue({ succeeded: true }),
+  sendLoginOtpMail: vi.fn().mockResolvedValue({ succeeded: true }),
+}));
+
 afterEach(() => {
   cleanup();
 });

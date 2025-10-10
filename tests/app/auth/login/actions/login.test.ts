@@ -9,10 +9,6 @@ import { sendLoginOtpMail } from "~/lib/mails";
 import { eq } from "drizzle-orm";
 import { redirect, RedirectType } from "next/navigation";
 
-vi.mock("~/lib/mails", () => ({
-  sendLoginOtpMail: vi.fn().mockResolvedValue({ succeeded: true }),
-}));
-
 const email = "example@gmail.com";
 const password = "password-1234";
 const findFirstArgs = {
@@ -55,7 +51,7 @@ test("action send otp and redirect to verification page", async () => {
   const hashedPassword =
     "$2a$12$nLGngV192qiS3aYqnWIYbuZ30Pu4.GTiX45HJcsTgPvimGd8P5qbK";
   const data = {
-    id: "f8a158c3-3e08-40c3-911f-f5cf01f2e1ab",
+    id: crypto.randomUUID(),
     password: hashedPassword,
   } as typeof users.$inferSelect;
   const otp = "764530";

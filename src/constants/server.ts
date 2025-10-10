@@ -11,6 +11,7 @@ export const keysPrefixes = {
   loginAttempt: "login_attempt",
   passwordReset: "password_reset",
   resendAttempt: "resend_otp_attempt",
+  resetToken: "reset_token",
 }
 
 export const expirations = {

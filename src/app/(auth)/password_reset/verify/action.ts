@@ -6,7 +6,7 @@ import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { OtpType } from "~/constants/client";
-import { invalidRequestToast, redisStore } from "~/constants/server";
+import { invalidRequestToast, keysPrefixes, redisStore } from "~/constants/server";
 import { OtpFormSchema } from "~/definitions/auth";
 import {
   AuthCookieType,
@@ -21,9 +21,6 @@ import { db } from "~/server/db";
 import { users } from "~/server/db/schema";
 
 type FormState = { message: string } | undefined;
-
-const OTP_INFO_KEY_PREFIX = "password_reset";
-const RESET_TOKEN_KEY_PREFIX = "reset_token";
 
 let cookieStore: ReadonlyRequestCookies;
 
@@ -48,7 +45,7 @@ export async function verifyResetPasswordOTP(_: FormState, formData: FormData) {
   });
 
   if (!validation.success) {
-    const message = await getOtpValidationError(validation.error);
+    const message = getOtpValidationError(validation.error);
     return { message };
   }
 
@@ -57,7 +54,7 @@ export async function verifyResetPasswordOTP(_: FormState, formData: FormData) {
     AuthCookieType.PasswordReset,
   );
   const otpCacheInfos = await redisStore.get<OtpInfos>(
-    `${OTP_INFO_KEY_PREFIX}:${id}`,
+    `${keysPrefixes.passwordReset}:${id}`,
   );
 
   if (!otpCacheInfos) {
@@ -89,7 +86,7 @@ export async function verifyResetPasswordOTP(_: FormState, formData: FormData) {
 
   const resetToken = await encrypt({ email });
   await Promise.all([
-    redisStore.set(`${RESET_TOKEN_KEY_PREFIX}:${email}`, resetToken),
+    redisStore.set(`${keysPrefixes.resetToken}:${email}`, resetToken),
     deleteOtpCacheAndCookie(id),
   ]);
 

@@ -12,11 +12,12 @@ global.ResizeObserver = vi.fn().mockImplementation(() => ({
 }));
 
 beforeEach(() => {
-  vi.useFakeTimers();
+	vi.clearAllMocks()
+  	vi.useFakeTimers();
 });
 
 afterEach(() => {
-  vi.useRealTimers();
+  	vi.useRealTimers();
 });
 
 describe("Login verification page", () => {
