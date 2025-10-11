@@ -29,4 +29,5 @@ vi.mock("next/navigation", async (importOriginal) => ({
   redirect: vi.fn((url: string, type?: RedirectType) => {
     throw new TestRedirect(url, type);
   }),
+  useSearchParams: vi.fn(),
 }));

@@ -2,7 +2,7 @@
 
 import * as zod from "zod";
 import { redirect, RedirectType } from "next/navigation";
-import { invalidRequestToast, redisStore } from "~/constants/server";
+import { invalidRequestToast, keysPrefixes, redisStore } from "~/constants/server";
 import { NewPasswordFormSchema } from "~/definitions/auth";
 import { decrypt } from "~/lib/jwt";
 import { db } from "~/server/db";
@@ -24,7 +24,7 @@ type FormState =
     }
   | undefined;
 
-const successUpdateToast = {
+export const successUpdateToast = {
   type: "success",
   message:
     "Your password has been change. You can login using the new password now.",
@@ -48,7 +48,7 @@ export async function updateUserPassword(_: FormState, formData: FormData) {
   const payload = await decrypt<{ email: string }>(token);
   if (!payload) redirect("/login", RedirectType.replace);
 
-  const cachedToken = await redisStore.get(`reset_token:${payload.email}`);
+  const cachedToken = await redisStore.get<string>(`${keysPrefixes.resetToken}:${payload.email}`);
   if (!cachedToken) {
     return {
       message: "Reset token expired.",

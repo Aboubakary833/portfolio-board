@@ -9,6 +9,7 @@ import {
 } from "~/emails";
 import type SMTPPool from "nodemailer/lib/smtp-pool";
 import type Mail from "nodemailer/lib/mailer";
+import logger from "logs";
 
 type MailResponse = {
   succeeded: boolean;
@@ -100,7 +101,7 @@ export async function sendPasswordChangedMail(email: string) {
     },
     (err) => {
       if (err) {
-        console.log("Nodemailer:", err.message);
+        logger.error("Nodemailer", { trace: err.stack });
       }
     },
   );
