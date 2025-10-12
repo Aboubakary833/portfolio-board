@@ -13,7 +13,7 @@ function getFilter(level: (typeof levels)[number]) {
 
 const logTransports = levels.map((level) => {
   const name = level === "warn" ? "warnings.log" : `${level}s.log`;
-  const filename = path.resolve(path.resolve(__dirname, name));
+  const filename = `./logs/${name}`;
   const filter = getFilter(level);
 
   return new transports.File({

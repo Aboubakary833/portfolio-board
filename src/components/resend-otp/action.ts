@@ -4,8 +4,8 @@ import { eq } from "drizzle-orm";
 import { redirect, RedirectType } from "next/navigation";
 import { OtpType } from "~/constants/client";
 import {
-  RESEND_ATTEMPT_KEY_PREFIX,
-  INVALID_REQUEST_TOAST,
+  invalidRequestToast,
+  keysPrefixes,
   redisStore,
 } from "~/constants/server";
 import {
@@ -25,7 +25,7 @@ const SUCCESS_RESULT = {
 };
 
 async function getResendOtpAttempt(id: string) {
-  const key = `${RESEND_ATTEMPT_KEY_PREFIX}:${id}`;
+  const key = `${keysPrefixes.resendAttempt}:${id}`;
   const attempt = await redisStore.get<number>(key);
   if (!attempt) {
     await redisStore.set(key, 0, { ex: 60 * 60 });
@@ -48,7 +48,7 @@ export async function resendOtp(type: OtpType) {
   });
 
   if (!user) {
-    await storeToastCookie(INVALID_REQUEST_TOAST);
+    await storeToastCookie(invalidRequestToast);
     redirect(`/${type}`, RedirectType.replace);
   }
   const attempt = await getResendOtpAttempt(id);
@@ -61,7 +61,7 @@ export async function resendOtp(type: OtpType) {
   }
   await Promise.all([
     deleteOtpCache(id, type),
-    redisStore.incr(`${RESEND_ATTEMPT_KEY_PREFIX}:${id}`),
+    redisStore.incr(`${keysPrefixes.resendAttempt}:${id}`),
   ]);
 
   const otp = await createUserOTP(email, type);

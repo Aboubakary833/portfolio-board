@@ -4,7 +4,8 @@ import NewPasswordForm from "~/app/(auth)/new_password/form";
 import Page from "~/app/(auth)/new_password/page";
 import * as react from "react";
 
-const token = "VVrwIvqKWN6FExmLjiiGGtJ48icwO21GW0N4A2tZ8d7ZvkkGsjRpf65Uvhi48JjwsZ2T1fcwdRvNxVJlCtbZ2qQmeazAmeTR";
+const token =
+  "VVrwIvqKWN6FExmLjiiGGtJ48icwO21GW0N4A2tZ8d7ZvkkGsjRpf65Uvhi48JjwsZ2T1fcwdRvNxVJlCtbZ2qQmeazAmeTR";
 
 vi.mock("react", { spy: true });
 vi.mock("next/navigation", async (importOriginal) => ({
@@ -77,26 +78,30 @@ describe("New password form", () => {
   });
 
   it("submit new password formdata when submit button is pressed", () => {
-	const updateAction = vi.fn();
-	const password = "user-password";
+    const updateAction = vi.fn();
+    const password = "user-password";
 
-	vi.spyOn(react, "useActionState").mockReturnValue([undefined, updateAction, false])
+    vi.spyOn(react, "useActionState").mockReturnValue([
+      undefined,
+      updateAction,
+      false,
+    ]);
 
-	const { container } = render(<NewPasswordForm />)
-	
-	const form = container.querySelector("form")!;
-	const inputs = [
-		form.querySelector("input[name='password']")!,
-      	form.querySelector("input[name='password_confirmation']")!,
-	];
-	const submitButton = container.querySelector("button[type='submit']")!
+    const { container } = render(<NewPasswordForm />);
 
-	inputs.forEach((input) => {
-		fireEvent.input(input, { target: { value: password } })
-		expect(input).toHaveAttribute("value", password);
-	})
+    const form = container.querySelector("form")!;
+    const inputs = [
+      form.querySelector("input[name='password']")!,
+      form.querySelector("input[name='password_confirmation']")!,
+    ];
+    const submitButton = container.querySelector("button[type='submit']")!;
 
-	fireEvent.click(submitButton)
-	expect(updateAction).toBeCalledWith(new FormData(form))
+    inputs.forEach((input) => {
+      fireEvent.input(input, { target: { value: password } });
+      expect(input).toHaveAttribute("value", password);
+    });
+
+    fireEvent.click(submitButton);
+    expect(updateAction).toBeCalledWith(new FormData(form));
   });
 });
