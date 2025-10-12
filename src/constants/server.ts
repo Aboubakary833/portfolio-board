@@ -32,3 +32,9 @@ export const notAllowedAction = {
   type: "error",
   message: "You are not allowed to perform this action.",
 } as ToastProps;
+
+export const successPasswordUpdateToast = {
+  type: "success",
+  message:
+    "Your password has been change. You can login using the new password now.",
+} as ToastProps;

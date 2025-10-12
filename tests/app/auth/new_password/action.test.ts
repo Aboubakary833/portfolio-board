@@ -1,7 +1,7 @@
 import { redirect, RedirectType } from "next/navigation";
 import { expect, test, vi } from "vitest";
-import { successUpdateToast, updateUserPassword } from "~/app/(auth)/new_password/action";
-import { invalidRequestToast, keysPrefixes, redisStore } from "~/constants/server";
+import { updateUserPassword } from "~/app/(auth)/new_password/action";
+import { invalidRequestToast, keysPrefixes, redisStore, successPasswordUpdateToast } from "~/constants/server";
 import { storeToastCookie } from "~/lib/storage";
 import * as jwtLib from "~/lib/jwt";
 import { eq } from "drizzle-orm";
@@ -164,7 +164,7 @@ test("action should update user password in database and redirect to login", asy
       expect(decryptSpy).toHaveResolvedWith({ email });
       expect(redisStore.get).toHaveBeenCalledWith(`${keysPrefixes.resetToken}:${email}`);
       expect(redisStore.get).toHaveResolvedWith(token);
-      expect(storeToastCookie).toHaveBeenCalledWith(successUpdateToast);
+      expect(storeToastCookie).toHaveBeenCalledWith(successPasswordUpdateToast);
     }).rejects.toThrow("NEXT_REDIRECT");
     expect(redirect).toHaveBeenCalledWith("/login", RedirectType.replace);
 })
