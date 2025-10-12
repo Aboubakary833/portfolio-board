@@ -3,6 +3,7 @@ import { describe, expect, it, test, vi } from "vitest";
 import { verifyLoginOTP } from "~/app/(auth)/login/verify/action";
 import { users } from "~/server/db/schema";
 import * as authLib from "~/lib/auth";
+import * as sessionLib from "~/lib/session";
 import { keysPrefixes, redisStore } from "~/constants/server";
 import { cookieStore } from "tests/mocks/next";
 import { OtpType } from "~/constants/client";
@@ -157,7 +158,7 @@ test("action clear all, create user session and redirect to home", async() => {
 
 	const getOtpInfoFromCookiesSpy = vi.spyOn(authLib, "getOtpInfoFromCookies")
 	const findFirstQuerySpy = vi.spyOn(db.query.users, "findFirst");
-	const createSessionSpy = vi.spyOn(authLib, "createSession").mockImplementation(() => Promise.resolve());
+	const createSessionSpy = vi.spyOn(sessionLib, "createSession").mockImplementation(() => Promise.resolve());
 
 	getOtpInfoFromCookiesSpy.mockResolvedValue({ id, email })
 	findFirstQuerySpy.mockResolvedValue(data)

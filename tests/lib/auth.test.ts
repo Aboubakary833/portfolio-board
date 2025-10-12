@@ -13,13 +13,13 @@ import {
 } from "~/constants/server";
 import {
   AuthCookieType,
-  createSession,
   deleteOtpCache,
   generateOTP,
   getOtpInfoFromCookies,
   storeUserOTP,
 } from "~/lib/auth";
 import * as jwtLib from "~/lib/jwt";
+import { createSession } from "~/lib/session";
 import * as storage from "~/lib/storage";
 
 describe("generateOTP tests", () => {

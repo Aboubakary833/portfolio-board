@@ -17,11 +17,6 @@ import { OtpType } from "~/constants/client";
 import * as zod from "zod";
 import { storeToastCookie } from "./storage";
 
-export type SessionPayload = JWTPayload & {
-  id: string;
-  expiresAt: Date;
-};
-
 export type OtpInfoPayload = JWTPayload & {
   id: string;
   email: string;
@@ -83,20 +78,6 @@ export async function createUserOTP(email: string, type: OtpType) {
   await storeUserOTP(otp, email, type);
 
   return otp;
-}
-
-export async function createSession(id: string) {
-  const expiresAt = expirations.sessionCookie;
-  const session = await encrypt({ id, expiresAt });
-  const cookieStore = await cookies();
-
-  cookieStore.set("user_session", session, {
-    httpOnly: true,
-    secure: true,
-    expires: expiresAt,
-    sameSite: "strict",
-    path: "/",
-  });
 }
 
 export async function getOtpInfoFromCookies(type: AuthCookieType) {

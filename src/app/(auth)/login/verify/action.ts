@@ -10,12 +10,12 @@ import { invalidRequestToast, keysPrefixes, redisStore } from "~/constants/serve
 import { OtpFormSchema } from "~/definitions/auth";
 import {
   AuthCookieType,
-  createSession,
   deleteOtpCache,
   getOtpInfoFromCookies,
   getOtpValidationError,
   type OtpInfos,
 } from "~/lib/auth";
+import { createSession } from "~/lib/session";
 import { storeToastCookie } from "~/lib/storage";
 import { db } from "~/server/db";
 import { users } from "~/server/db/schema";

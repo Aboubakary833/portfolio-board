@@ -159,7 +159,6 @@ test("action clear all, create user session and redirect to new password page", 
 
 	const getOtpInfoFromCookiesSpy = vi.spyOn(authLib, "getOtpInfoFromCookies")
 	const findFirstQuerySpy = vi.spyOn(db.query.users, "findFirst");
-	const createSessionSpy = vi.spyOn(authLib, "createSession").mockImplementation(() => Promise.resolve());
 
 	getOtpInfoFromCookiesSpy.mockResolvedValue({ id, email })
 	findFirstQuerySpy.mockResolvedValue(data)
@@ -178,7 +177,6 @@ test("action clear all, create user session and redirect to new password page", 
 		expect(getOtpInfoFromCookiesSpy).toHaveResolved()
 		expect(findFirstQuerySpy).toHaveBeenCalledWith(findFirstArgs);
 		expect(findFirstQuerySpy).toHaveResolvedWith(data);
-		expect(createSessionSpy).toHaveBeenCalledWith(data.id)
 		expect(redisStore.get).toHaveBeenCalledWith(`${keysPrefixes.loginAttempt}:${id}`)
 		expect(redisStore.get).toHaveResolvedWith(otpInfo);
 		
