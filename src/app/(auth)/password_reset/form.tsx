@@ -14,9 +14,9 @@ import {
 import { Input } from "~/components/ui/input";
 import { type ResetFormSchema } from "~/definitions/auth";
 import { sendResetRequestOTP } from "./action";
-import { LoaderCircle } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { toast } from "~/components/toast";
+import { Spinner } from "~/components/ui/spinner";
 
 function PasswordResetForm() {
   const form = useForm<zod.infer<typeof ResetFormSchema>>({
@@ -61,7 +61,7 @@ function PasswordResetForm() {
           <Button type="submit" size="sm" className="w-full" disabled={pending}>
             {pending ? (
               <>
-                <LoaderCircle className="h-4 w-5 animate-spin" />
+                <Spinner />
                 <span className="ml-2">Submitting</span>
               </>
             ) : (

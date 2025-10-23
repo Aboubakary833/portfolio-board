@@ -16,9 +16,9 @@ import type { NewPasswordFormSchema } from "~/definitions/auth";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useEffect } from "react";
 import { updateUserPassword } from "./action";
-import { LoaderCircle } from "lucide-react";
 import { setValidationError } from "~/lib/forms";
 import { toast } from "~/components/toast";
+import { Spinner } from "~/components/ui/spinner";
 
 export default function NewPasswordForm() {
   const searchParams = useSearchParams();
@@ -101,7 +101,7 @@ export default function NewPasswordForm() {
           <Button type="submit" size="sm" className="w-full" disabled={pending}>
             {pending ? (
               <>
-                <LoaderCircle className="h-4 w-5 animate-spin" />
+                <Spinner />
                 <span className="ml-2">Submitting</span>
               </>
             ) : (

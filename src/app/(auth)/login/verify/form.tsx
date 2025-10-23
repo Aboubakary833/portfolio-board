@@ -1,7 +1,6 @@
 "use client";
 
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { LoaderCircle } from "lucide-react";
 import { useActionState, useEffect } from "react";
 import { Button } from "~/components/ui/button";
 import {
@@ -14,6 +13,7 @@ import { verifyLoginOTP } from "./action";
 import { toast } from "~/components/toast";
 import { OtpType } from "~/constants/client";
 import ResendOtp from "~/components/resend-otp";
+import { Spinner } from "~/components/ui/spinner";
 
 export default function VerificationForm() {
   const [state, verifyAction, pending] = useActionState(
@@ -56,7 +56,7 @@ export default function VerificationForm() {
           <Button type="submit" size="sm" className="w-full" disabled={pending}>
             {pending ? (
               <>
-                <LoaderCircle className="h-4 w-5 animate-spin" />
+                <Spinner />
                 <span className="ml-2">Verifying...</span>
               </>
             ) : (

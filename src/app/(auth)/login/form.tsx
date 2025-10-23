@@ -16,8 +16,8 @@ import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import { setValidationError } from "~/lib/forms";
 import { toast } from "~/components/toast";
-import { LoaderCircle } from "lucide-react";
 import type { LoginFormSchema } from "~/definitions/auth";
+import { Spinner } from "~/components/ui/spinner";
 
 export default function LoginForm() {
   const form = useForm<zod.infer<typeof LoginFormSchema>>({
@@ -85,7 +85,7 @@ export default function LoginForm() {
           <Button type="submit" size="sm" className="w-full" disabled={pending}>
             {pending ? (
               <>
-                <LoaderCircle className="h-4 w-5 animate-spin" />
+                <Spinner />
                 <span className="ml-2">Submitting</span>
               </>
             ) : (
